@@ -618,7 +618,6 @@ public class LivAddonsScreen extends Screen {
             boolean hover = inside(mouseX, mouseY, tx, ty, tw, TAB_H);
             float anim = animate("tab:" + name, selected || hover);
             if (anim > 0.01f) SmoothRoundedRect.draw(graphics, tx, ty, tw, TAB_H, RADIUS, withAlpha(ROW_HOVER, anim));
-            if (selected) graphics.fill(tx, ty + 6, tx + 2, ty + TAB_H - 6, accent);
             SmoothText.draw(graphics, name, tx + 10, SmoothText.centerY(ty, TAB_H, LABEL), LABEL,
                     mix(MUTED, TEXT, anim));
             long enabled = modules.stream().filter(row -> row.category.equals(name) && row.on != null
@@ -697,8 +696,6 @@ public class LivAddonsScreen extends Screen {
             case MODULE -> {
                 boolean on = row.on != null && row.on.getAsBoolean();
                 float onAnim = animate("on:" + key, on);
-                if (row.on != null) graphics.fill(row.x, row.y + 8, row.x + 2, row.y + row.height - 8,
-                        mix(OFF, accent, onAnim));
                 int settingsWidth = settingsButtonWidth();
                 int rightSpace = (row.hasSettings ? settingsWidth + 8 : 0) + (row.on != null ? 30 : 0) + 12;
                 int titleY = row.y + 8;
