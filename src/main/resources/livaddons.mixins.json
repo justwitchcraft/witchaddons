@@ -18,7 +18,9 @@
     "SodiumFluidRendererMixin",
     "ClientPacketListenerMapMixin",
     "SectionCompilerMixin",
-    "SodiumChunkBuilderMixin"
+    "SodiumChunkBuilderMixin",
+    "ItemInHandRendererMixin",
+    "LivingEntitySwingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

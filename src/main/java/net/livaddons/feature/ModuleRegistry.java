@@ -70,6 +70,9 @@ public final class ModuleRegistry {
             new Module("Render", "Disable Fire", "Hide the burning overlay",
                     FeatureSettings::disableFireEnabled,
                     () -> FeatureSettings.setDisableFireEnabled(!FeatureSettings.disableFireEnabled())),
+            new Module("Render", "Animations", "Allows you to modify your hand view-model",
+                    () -> Animations.enabled,
+                    () -> Animations.setEnabled(!Animations.enabled)),
 
             new Module("Misc", "Click GUI", "Colors of HUD elements", null, null),
             new Module("Misc", "GUI Positions", "Move HUD elements", null, null),

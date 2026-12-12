@@ -166,6 +166,74 @@ public final class Widgets {
         }
     }
 
+    /** Slider for decimal values, snapped to a step. */
+    public static final class DecimalSlider extends Widget {
+        private final java.util.function.DoubleSupplier getter;
+        private final java.util.function.DoubleConsumer setter;
+        private final double min;
+        private final double max;
+        private final double step;
+        private final int decimals;
+        private boolean dragging;
+        private final Anim hoverAnim = new Anim(200);
+        private final Anim sliderAnim;
+
+        public DecimalSlider(String name, java.util.function.DoubleSupplier getter,
+                             java.util.function.DoubleConsumer setter, double min, double max, double step) {
+            super(name);
+            this.getter = getter;
+            this.setter = setter;
+            this.min = min;
+            this.max = max;
+            this.step = step;
+            String stepText = java.math.BigDecimal.valueOf(step).stripTrailingZeros().toPlainString();
+            this.decimals = stepText.contains(".") ? stepText.length() - stepText.indexOf('.') - 1 : 0;
+            this.sliderAnim = new Anim(250, percent());
+        }
+
+        private float percent() {
+            return (float) ((Math.max(min, Math.min(max, getter.getAsDouble())) - min) / (max - min));
+        }
+
+        private String format(double value) {
+            return String.format(Locale.ROOT, "%." + decimals + "f", value);
+        }
+
+        @Override
+        public void draw(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+            if (dragging) {
+                double pct = Math.max(0, Math.min(1, (mouseX - (x + 8.0)) / (width - 16.0)));
+                double raw = min + (max - min) * pct;
+                double snapped = Math.max(min, Math.min(max, Math.round((raw - min) / step) * step + min));
+                setter.accept(Double.parseDouble(format(snapped)));
+                if (Math.abs(sliderAnim.value() - percent()) < 0.05f) sliderAnim.set(percent());
+            }
+            hoverAnim.update(hovered(mouseX, mouseY) || dragging ? 1f : 0f);
+            sliderAnim.update(percent());
+
+            Style.background(g, x, y, width, 20f);
+            Style.hoverBar(g, x, y, 20f, hoverAnim.value());
+            Style.nudgedText(g, name, x + 8f, y + 2f, hoverAnim.value());
+            String value = format(getter.getAsDouble());
+            Draw.text(g, value, x + width - Draw.width(value) - 8f, y + 2f, Style.argb(180, 180, 180, 255));
+            Style.slider(g, x + 8f, y + 14f, width - 16f, sliderAnim.value(), Style.accent());
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && inside(mouseX, mouseY, x, y, width, height())) {
+                dragging = true;
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void mouseReleased(int button) {
+            dragging = false;
+        }
+    }
+
     // ------------------------------------------------------------------ button
 
     public static final class Button extends Widget {

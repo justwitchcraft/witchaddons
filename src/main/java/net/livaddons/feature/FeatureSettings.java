@@ -239,6 +239,7 @@ public final class FeatureSettings {
             if (o.has("guiHeader")) guiHeader = o.get("guiHeader").getAsInt();
             if (o.has("guiBody")) guiBody = o.get("guiBody").getAsInt();
             disableFire = bool(o, "disableFire", false);
+            Animations.load(o);
             commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
             copyChat = bool(o, "copyChat", false);
             if (o.has("copyChatMode")) copyChatMode = Math.max(0, Math.min(2, o.get("copyChatMode").getAsInt()));
@@ -295,6 +296,7 @@ public final class FeatureSettings {
             o.addProperty("guiHeader", guiHeader);
             o.addProperty("guiBody", guiBody);
             o.addProperty("disableFire", disableFire);
+            Animations.save(o);
             o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
             o.addProperty("copyChat", copyChat);
             o.addProperty("copyChatMode", copyChatMode);

@@ -2,6 +2,7 @@ package net.livaddons.gui;
 
 import net.livaddons.data.PlayerCosmeticData;
 import net.livaddons.data.PlayerDataManager;
+import net.livaddons.feature.Animations;
 import net.livaddons.feature.FeatureSettings;
 import net.livaddons.feature.ModuleRegistry;
 import net.livaddons.gui.clickgui.CategoryPanel;
@@ -370,6 +371,7 @@ public class LivAddonsScreen extends Screen {
                     FeatureSettings::roomClearMode, FeatureSettings::setRoomClearMode));
             case "Melody Alert" -> list.add(new Widgets.TextField("Message", FeatureSettings::melodyAlertMessage,
                     FeatureSettings::setMelodyAlertMessage, 100).describe("Sent to party chat when you get melody."));
+            case "Animations" -> addAnimationWidgets(list);
             case "Terminals GUI" -> list.add(new Widgets.Toggle("Clear Background",
                     FeatureSettings::terminalsGuiClearBackground, FeatureSettings::setTerminalsGuiClearBackground));
             case "Cosmetics" -> {
@@ -403,6 +405,56 @@ public class LivAddonsScreen extends Screen {
             }
         }
         return list;
+    }
+
+    private void addAnimationWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.DecimalSlider("Item Scale", () -> Animations.itemScale,
+                v -> { Animations.itemScale = v; Animations.changed(); }, -1.5, 1.5, 0.05)
+                .describe("0 is normal size. -0.5 is half size. 1 is double size."));
+        list.add(new Widgets.DecimalSlider("X", () -> Animations.x,
+                v -> { Animations.x = v; Animations.changed(); }, -2.0, 2.0, 0.01));
+        list.add(new Widgets.DecimalSlider("Y", () -> Animations.y,
+                v -> { Animations.y = v; Animations.changed(); }, -2.0, 2.0, 0.01));
+        list.add(new Widgets.DecimalSlider("Z", () -> Animations.z,
+                v -> { Animations.z = v; Animations.changed(); }, -2.0, 2.0, 0.01));
+        list.add(new Widgets.DecimalSlider("Rotation X", () -> Animations.rotationX,
+                v -> { Animations.rotationX = v; Animations.changed(); }, -50, 50, 1));
+        list.add(new Widgets.DecimalSlider("Rotation Y", () -> Animations.rotationY,
+                v -> { Animations.rotationY = v; Animations.changed(); }, -50, 50, 1));
+        list.add(new Widgets.DecimalSlider("Rotation Z", () -> Animations.rotationZ,
+                v -> { Animations.rotationZ = v; Animations.changed(); }, -50, 50, 1));
+        list.add(new Widgets.DecimalSlider("swingX", () -> Animations.swingX,
+                v -> { Animations.swingX = v; Animations.changed(); }, 0.0, 2.0, 0.01));
+        list.add(new Widgets.DecimalSlider("swingY", () -> Animations.swingY,
+                v -> { Animations.swingY = v; Animations.changed(); }, 0.0, 2.0, 0.01));
+        list.add(new Widgets.DecimalSlider("swingZ", () -> Animations.swingZ,
+                v -> { Animations.swingZ = v; Animations.changed(); }, 0.0, 2.0, 0.01));
+        list.add(new Widgets.Toggle("Disable hand movement", () -> Animations.disableHandMove,
+                v -> { Animations.disableHandMove = v; Animations.changed(); })
+                .describe("Stops the held item from moving when you look around."));
+        list.add(new Widgets.Toggle("Disable equip animation", () -> Animations.disableEquip,
+                v -> { Animations.disableEquip = v; Animations.changed(); })
+                .describe("Disables the equip animation when your held item changes."));
+        list.add(new Widgets.Toggle("Disable swing animation", () -> Animations.disableSwingAnimation,
+                v -> { Animations.disableSwingAnimation = v; Animations.changed(); })
+                .describe("Disables the held item swing animation."));
+        Widgets.Widget terminatorOnly = new Widgets.Toggle("Terminator Only", () -> Animations.terminatorOnly,
+                v -> { Animations.terminatorOnly = v; Animations.changed(); })
+                .describe("Disables the swing animation only for terminator.");
+        terminatorOnly.visible = () -> Animations.disableSwingAnimation;
+        list.add(terminatorOnly);
+        java.util.function.BooleanSupplier swingVisible =
+                () -> !(Animations.disableSwingAnimation && !Animations.terminatorOnly);
+        Widgets.Widget swingSpeed = new Widgets.DecimalSlider("Swing Speed", () -> Animations.swingSpeed,
+                v -> { Animations.swingSpeed = v; Animations.changed(); }, -2.0, 1.0, 0.05);
+        swingSpeed.visible = swingVisible;
+        list.add(swingSpeed);
+        Widgets.Widget ignoreHaste = new Widgets.Toggle("Ignore Haste", () -> Animations.ignoreHaste,
+                v -> { Animations.ignoreHaste = v; Animations.changed(); })
+                .describe("Ignores the haste speed boost.");
+        ignoreHaste.visible = swingVisible;
+        list.add(ignoreHaste);
+        list.add(new Widgets.Button("Reset", Animations::reset));
     }
 
     private static String hex(int rgb) {
