@@ -32,17 +32,21 @@ import java.util.function.Supplier;
  * module, right click (or the arrow) opens its settings inside the same panel.
  */
 public class LivAddonsScreen extends Screen {
-    private static final int TEXT = 0xFFE6E6EB;
-    private static final int MUTED = 0xFF92929C;
-    private static final int DIM = 0xFF5F606B;
-    private static final int LINE = 0xFF24252D;
-    private static final int ROW = 0xFF16171D;
-    private static final int ROW_HOVER = 0xFF1D1E26;
-    private static final int CONTROL = 0xFF20212A;
-    private static final int CONTROL_HOVER = 0xFF282A34;
-    private static final int OFF = 0xFF34353F;
-    private static final int KNOB = 0xFFF4F4F7;
-    private static final int DANGER = 0xFFE58A9A;
+    // Monochrome palette: black panel, grey surfaces, white as the only accent.
+    private static final int TEXT = 0xFFEDEDED;
+    private static final int MUTED = 0xFF9A9A9A;
+    private static final int DIM = 0xFF5C5C5C;
+    private static final int LINE = 0xFF222222;
+    private static final int HEADER = 0xFF0E0E0E;
+    private static final int BODY = 0xFF0A0A0A;
+    private static final int FIELD = 0xFF0F0F0F;
+    private static final int ROW = 0xFF141414;
+    private static final int ROW_HOVER = 0xFF1B1B1B;
+    private static final int CONTROL = 0xFF1E1E1E;
+    private static final int CONTROL_HOVER = 0xFF2A2A2A;
+    private static final int OFF = 0xFF333333;
+    private static final int ACCENT = 0xFFFFFFFF;
+    private static final int KNOB = 0xFFFFFFFF;
 
     private static final int RADIUS = 2;
     private static final float TITLE = 11f;
@@ -343,7 +347,7 @@ public class LivAddonsScreen extends Screen {
                     cosmeticsEnabled = !cosmeticsEnabled;
                     PlayerDataManager.getInstance().setCosmeticsVisible(cosmeticsEnabled);
                 }));
-        list.add(module("Misc", "Click GUI", "Colors of this menu", null, null));
+        list.add(module("Misc", "Click GUI", "Colors of HUD elements", null, null));
         list.add(module("Misc", "GUI Positions", "Move HUD elements", null, null));
         return list;
     }
@@ -431,7 +435,7 @@ public class LivAddonsScreen extends Screen {
                 }, () -> colorTarget = (colorTarget + 1) % 3));
                 addColorSliders(list, this::selectedGuiColor, this::setSelectedColorChannel);
                 list.add(button("Reset colors",
-                        () -> FeatureSettings.setGuiColors("#9B5CFF", "#1A1B22", "#101116")));
+                        () -> FeatureSettings.setGuiColors("#FFFFFF", "#0E0E0E", "#0A0A0A")));
             }
             default -> {
             }
@@ -547,9 +551,9 @@ public class LivAddonsScreen extends Screen {
     }
 
     private void renderPanel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int accent = 0xFF000000 | FeatureSettings.guiAccent();
-        int header = 0xFF000000 | FeatureSettings.guiHeader();
-        int body = 0xFF000000 | FeatureSettings.guiBody();
+        int accent = ACCENT;
+        int header = HEADER;
+        int body = BODY;
 
         // shadow + panel
         graphics.fill(left - 1, top + 1, left + panelWidth + 1, top + panelHeight + 3, 0x40000000);
@@ -601,8 +605,6 @@ public class LivAddonsScreen extends Screen {
             SmoothText.draw(graphics, count, tx + tw - 8 - SmoothText.width(count, SMALL),
                     SmoothText.centerY(ty, TAB_H, SMALL), SMALL, DIM);
         }
-        SmoothText.draw(graphics, "Right click a module for settings", left + 16,
-                top + panelHeight - 18, 6.5f, DIM);
 
         // content top bar
         int barY = top + HEADER_H + 10;
@@ -652,7 +654,7 @@ public class LivAddonsScreen extends Screen {
                 return;
             }
             case PREVIEW -> {
-                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, RADIUS, 0xFF111217);
+                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, RADIUS, FIELD);
                 graphics.centeredText(font, row.preview.get(), row.x + row.w / 2,
                         row.y + (row.height - 8) / 2, 0xFFFFFFFF);
                 return;
@@ -741,9 +743,9 @@ public class LivAddonsScreen extends Screen {
                 int removeX = row.x + row.w - removeWidth - 6;
                 boolean removeHover = inside(mouseX, mouseY, removeX, keyY, removeWidth, 18);
                 SmoothRoundedRect.draw(graphics, removeX, keyY, removeWidth, 18, RADIUS,
-                        removeHover ? 0xFF5A2932 : 0xFF2A1F25);
+                        removeHover ? CONTROL_HOVER : CONTROL);
                 SmoothText.drawCentered(graphics, "Remove", removeX + removeWidth / 2,
-                        SmoothText.centerY(keyY, 18, SMALL), SMALL, removeHover ? TEXT : DANGER, false);
+                        SmoothText.centerY(keyY, 18, SMALL), SMALL, removeHover ? TEXT : MUTED, false);
             }
             default -> {
             }
@@ -765,7 +767,7 @@ public class LivAddonsScreen extends Screen {
     private void drawSwitch(GuiGraphicsExtractor graphics, int x, int y, float on, int accent) {
         SmoothRoundedRect.draw(graphics, x, y, 20, 10, RADIUS, mix(OFF, accent, on));
         int knobX = x + 2 + Math.round(10 * on);
-        SmoothRoundedRect.draw(graphics, knobX, y + 2, 6, 6, 1, KNOB);
+        SmoothRoundedRect.draw(graphics, knobX, y + 2, 6, 6, 1, mix(MUTED, BODY, on));
     }
 
     private int settingsButtonWidth() {
@@ -1037,10 +1039,10 @@ public class LivAddonsScreen extends Screen {
         public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
             if (!isVisible()) return;
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
-            int accent = 0xFF000000 | FeatureSettings.guiAccent();
+            int accent = ACCENT;
             boolean hover = inside(mouseX, mouseY, x, y, w, h);
-            int border = isFocused() ? withAlpha(accent, 0.8f) : hover ? 0xFF33343F : 0xFF2A2B34;
-            SmoothRoundedRect.outlined(g, x, y, w, h, RADIUS, border, 0xFF111217);
+            int border = isFocused() ? 0xFF8A8A8A : hover ? 0xFF3A3A3A : 0xFF2A2A2A;
+            SmoothRoundedRect.outlined(g, x, y, w, h, RADIUS, border, FIELD);
 
             String value = getValue();
             int tx = textX();
@@ -1082,22 +1084,22 @@ public class LivAddonsScreen extends Screen {
         );
 
         status = "Syncing...";
-        statusColor = 0xFFE8C46A;
+        statusColor = MUTED;
         syncing = true;
         ApiClient.syncProfile(data).thenAccept(result -> client.execute(() -> {
             syncing = false;
             status = result.message();
             if (result.success()) {
                 PlayerDataManager.getInstance().updateCache(data);
-                statusColor = 0xFF7FD8A6;
+                statusColor = TEXT;
             } else {
-                statusColor = 0xFFFF7777;
+                statusColor = MUTED;
             }
         })).exceptionally(error -> {
             client.execute(() -> {
                 syncing = false;
                 status = "Sync exception: " + error.getMessage();
-                statusColor = 0xFFFF7777;
+                statusColor = MUTED;
             });
             return null;
         });

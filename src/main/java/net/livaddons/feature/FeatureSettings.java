@@ -24,9 +24,9 @@ public final class FeatureSettings {
     private static boolean terminalsGuiClearBackground;
     private static int terminalsGuiX = 10;
     private static int terminalsGuiY = 10;
-    private static int guiAccent = 0xFF9B5CFF;
-    private static int guiHeader = 0xF01A1B22;
-    private static int guiBody = 0xED101116;
+    private static int guiAccent = 0xFFFFFFFF;
+    private static int guiHeader = 0xF00E0E0E;
+    private static int guiBody = 0xED0A0A0A;
     private static boolean disableFire;
     private static boolean copyChat;
     private static int copyChatMode;
