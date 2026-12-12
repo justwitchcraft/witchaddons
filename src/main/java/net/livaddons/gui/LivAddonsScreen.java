@@ -61,7 +61,7 @@ public class LivAddonsScreen extends Screen {
     private static final int TAB_H = 24;
     private static final int TAB_STEP = 27;
     private static final long OPEN_NS = 220_000_000L;
-    private static final String[] CATEGORIES = {"General", "Dungeons", "Floor 7", "Render", "Misc"};
+    private static final String[] CATEGORIES = {"General", "Dungeons", "Floor 7", "Render", "Misc", "Cosmetics"};
 
     private static String lastCategory = "General";
     private static String lastQuery = "";
@@ -92,8 +92,6 @@ public class LivAddonsScreen extends Screen {
     private SmoothField searchField;
     private Row draggedRow;
     private int capturingCommandKey = -1;
-    /** Module whose toggle key is being assigned, or null. */
-    private String capturingModuleKey;
     private int colorTarget;
     private boolean bold;
     private boolean italic;
@@ -193,7 +191,7 @@ public class LivAddonsScreen extends Screen {
 
     // ---------------------------------------------------------------- rows
 
-    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO, PREVIEW, COLOR, PICKER, BIND }
+    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO, PREVIEW, COLOR, PICKER }
 
     private static final class Row {
         final Kind kind;
@@ -311,9 +309,6 @@ public class LivAddonsScreen extends Screen {
         for (Row row : allModules()) {
             if (row.label.equals(module) && row.on != null) {
                 list.add(toggle("Enabled", row.on, row.action));
-                Row bind = new Row(Kind.BIND, "Toggle key");
-                bind.pickerId = module;
-                list.add(bind);
                 break;
             }
         }
@@ -705,20 +700,6 @@ public class LivAddonsScreen extends Screen {
                         SmoothText.centerY(row.y, row.height, SMALL), SMALL, MUTED);
             }
             case PICKER -> renderPicker(graphics, row);
-            case BIND -> {
-                SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
-                boolean capturing = row.pickerId.equals(capturingModuleKey);
-                int keyCode = FeatureSettings.moduleKeybind(row.pickerId);
-                String keyLabel = capturing ? "Press a key" : keyName(keyCode);
-                int keyWidth = Math.max(68, SmoothText.width(keyLabel, SMALL) + 16);
-                int keyX = row.x + row.w - keyWidth - 6;
-                int keyY = row.y + (row.height - 18) / 2;
-                boolean keyHover = inside(mouseX, mouseY, keyX, keyY, keyWidth, 18);
-                SmoothRoundedRect.draw(graphics, keyX, keyY, keyWidth, 18, RADIUS,
-                        capturing ? withAlpha(accent, 0.25f) : keyHover ? CONTROL_HOVER : CONTROL);
-                SmoothText.drawCentered(graphics, keyLabel, keyX + keyWidth / 2,
-                        SmoothText.centerY(keyY, 18, SMALL), SMALL, capturing || keyCode >= 0 ? accent : MUTED, false);
-            }
             case KEYBIND -> {
                 boolean capturing = capturingCommandKey == row.index;
                 int keyCode = FeatureSettings.commandKeybinds().get(row.index).keyCode();
@@ -937,8 +918,6 @@ public class LivAddonsScreen extends Screen {
         int button = event.button();
         refreshRows();
         capturingCommandKey = -1;
-        capturingModuleKey = null;
-
         if (fieldUnderMouse(mouseX, mouseY)) return super.mouseClicked(event, consumed);
         setFocused(null);
 
@@ -991,11 +970,7 @@ public class LivAddonsScreen extends Screen {
             }
             case COLOR -> {
                 if (button == 0) openColorPicker(row);
-            }
-            case BIND -> {
-                if (button == 0) capturingModuleKey = row.pickerId;
-            }
-            case PICKER -> {
+            }            case PICKER -> {
                 if (button == 0) clickPicker(row, mouseX, mouseY);
             }
             case TOGGLE, CYCLE, BUTTON -> {
@@ -1028,18 +1003,14 @@ public class LivAddonsScreen extends Screen {
         }
         selectedModule = row.label;
         scroll = scrollTarget = 0;
-        capturingCommandKey = -1;
-        capturingModuleKey = null;
-    }
+        capturingCommandKey = -1;    }
 
     private void closeSettings() {
         openPicker = null;
         setFocused(null);
         selectedModule = null;
         scroll = scrollTarget = 0;
-        capturingCommandKey = -1;
-        capturingModuleKey = null;
-    }
+        capturingCommandKey = -1;    }
 
     private boolean fieldUnderMouse(double mouseX, double mouseY) {
         List<SmoothField> boxes = new ArrayList<>(commandFields);
@@ -1092,20 +1063,12 @@ public class LivAddonsScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (capturingModuleKey != null) {
-            int key = event.key();
-            FeatureSettings.setModuleKeybind(capturingModuleKey, key == GLFW.GLFW_KEY_ESCAPE ? -1 : key);
-            capturingModuleKey = null;
-            return true;
-        }
         if (capturingCommandKey >= 0 && capturingCommandKey < FeatureSettings.commandKeybinds().size()) {
             int key = event.key();
             FeatureSettings.CommandKeybind binding = FeatureSettings.commandKeybinds().get(capturingCommandKey);
             FeatureSettings.setCommandKeybind(capturingCommandKey,
                     key == GLFW.GLFW_KEY_ESCAPE ? -1 : key, binding.command());
-            capturingCommandKey = -1;
-        capturingModuleKey = null;
-            return true;
+            capturingCommandKey = -1;            return true;
         }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE && selectedModule != null) {
             closeSettings();

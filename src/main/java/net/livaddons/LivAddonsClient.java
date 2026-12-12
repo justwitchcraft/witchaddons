@@ -79,8 +79,6 @@ public class LivAddonsClient implements ClientModInitializer {
             PartyCommands.tick(client);
             LeapAlert.tick(client);
             CommandKeybinds.tick(client);
-            net.livaddons.feature.ModuleRegistry.tick(client);
-
             tickCounter++;
             if (tickCounter >= 40) {
                 tickCounter = 0;

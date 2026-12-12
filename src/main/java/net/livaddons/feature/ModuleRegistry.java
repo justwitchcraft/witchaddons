@@ -1,18 +1,11 @@
 package net.livaddons.feature;
 
 import net.livaddons.data.PlayerDataManager;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 
-/**
- * Every module shown in the menu, with its on/off state. Also handles the per-module toggle keys
- * configured in each module's settings.
- */
+/** Every module shown in the menu, with its category, description and on/off state. */
 public final class ModuleRegistry {
     /** enabled/toggle are null for modules that cannot be switched on and off (e.g. Click GUI). */
     public record Module(String category, String name, String note, BooleanSupplier enabled, Runnable toggle) {
@@ -78,38 +71,18 @@ public final class ModuleRegistry {
                     FeatureSettings::disableFireEnabled,
                     () -> FeatureSettings.setDisableFireEnabled(!FeatureSettings.disableFireEnabled())),
 
-            new Module("Misc", "Cosmetics", "Custom nickname and gradient",
+            new Module("Misc", "Click GUI", "Colors of HUD elements", null, null),
+            new Module("Misc", "GUI Positions", "Move HUD elements", null, null),
+
+            new Module("Cosmetics", "Cosmetics", "Custom nickname and gradient",
                     () -> PlayerDataManager.getInstance().areCosmeticsVisible(),
                     () -> PlayerDataManager.getInstance().setCosmeticsVisible(
-                            !PlayerDataManager.getInstance().areCosmeticsVisible())),
-            new Module("Misc", "Click GUI", "Colors of HUD elements", null, null),
-            new Module("Misc", "GUI Positions", "Move HUD elements", null, null)
+                            !PlayerDataManager.getInstance().areCosmeticsVisible()))
     );
-
-    private static final Set<Integer> PRESSED = new HashSet<>();
 
     private ModuleRegistry() {}
 
     public static List<Module> all() {
         return MODULES;
-    }
-
-    /** Toggles a module when its toggle key is pressed (only in game, not while a screen is open). */
-    public static void tick(Minecraft client) {
-        if (client.player == null || client.gui.screen() != null) {
-            PRESSED.clear();
-            return;
-        }
-        long window = client.getWindow().handle();
-        Set<Integer> stillPressed = new HashSet<>();
-        for (Module module : MODULES) {
-            if (!module.toggleable()) continue;
-            int key = FeatureSettings.moduleKeybind(module.name());
-            if (key < 0 || GLFW.glfwGetKey(window, key) != GLFW.GLFW_PRESS) continue;
-            stillPressed.add(key);
-            if (!PRESSED.contains(key)) module.toggle().run();
-        }
-        PRESSED.clear();
-        PRESSED.addAll(stillPressed);
     }
 }

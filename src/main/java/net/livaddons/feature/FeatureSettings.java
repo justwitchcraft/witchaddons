@@ -28,10 +28,7 @@ public final class FeatureSettings {
     private static int guiHeader = 0xF00E0E0E;
     private static int guiBody = 0xED0A0A0A;
     private static boolean disableFire;
-    private static boolean commandKeybindsEnabled;
-    /** Module name -> key that toggles it. */
-    private static final java.util.Map<String, Integer> MODULE_KEYBINDS = new java.util.LinkedHashMap<>();
-    private static boolean copyChat;
+    private static boolean commandKeybindsEnabled;    private static boolean copyChat;
     private static int copyChatMode;
     private static boolean highlights;
     private static int highlightsColor = 0xFFFFFFFF;
@@ -128,12 +125,6 @@ public final class FeatureSettings {
     public static int guiBody() { return guiBody; }
     public static boolean disableFireEnabled() { return disableFire; }
     public static void setDisableFireEnabled(boolean value) { disableFire = value; save(); }
-    public static int moduleKeybind(String module) { return MODULE_KEYBINDS.getOrDefault(module, -1); }
-    public static void setModuleKeybind(String module, int keyCode) {
-        if (keyCode < 0) MODULE_KEYBINDS.remove(module);
-        else MODULE_KEYBINDS.put(module, keyCode);
-        save();
-    }
     public static boolean commandKeybindsEnabled() { return commandKeybindsEnabled; }
     public static void setCommandKeybindsEnabled(boolean value) { commandKeybindsEnabled = value; save(); }
     public static boolean copyChatEnabled() { return copyChat; }
@@ -273,12 +264,6 @@ public final class FeatureSettings {
                 JsonObject toggles = o.getAsJsonObject("partyCommandToggles");
                 PARTY_COMMAND_TOGGLES.replaceAll((key, oldValue) -> bool(toggles, key, oldValue));
             }
-            MODULE_KEYBINDS.clear();
-            if (o.has("moduleKeybinds") && o.get("moduleKeybinds").isJsonObject()) {
-                for (var entry : o.getAsJsonObject("moduleKeybinds").entrySet()) {
-                    MODULE_KEYBINDS.put(entry.getKey(), entry.getValue().getAsInt());
-                }
-            }
             COMMAND_KEYBINDS.clear();
             if (o.has("commandKeybinds") && o.get("commandKeybinds").isJsonArray()) {
                 for (var element : o.getAsJsonArray("commandKeybinds")) {
@@ -341,11 +326,7 @@ public final class FeatureSettings {
                 item.addProperty("command", binding.command());
                 commandKeybinds.add(item);
             }
-            o.add("commandKeybinds", commandKeybinds);
-            JsonObject moduleKeybinds = new JsonObject();
-            MODULE_KEYBINDS.forEach(moduleKeybinds::addProperty);
-            o.add("moduleKeybinds", moduleKeybinds);
-            Path path = configPath();
+            o.add("commandKeybinds", commandKeybinds);            Path path = configPath();
             Files.createDirectories(path.getParent());
             Files.writeString(path, GSON.toJson(o));
         } catch (Exception e) {
