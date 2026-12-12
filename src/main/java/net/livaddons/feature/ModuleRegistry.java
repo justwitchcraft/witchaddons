@@ -24,6 +24,12 @@ public final class ModuleRegistry {
             new Module("General", "Party Commands", "!commands in party chat",
                     FeatureSettings::partyCommandsEnabled,
                     () -> FeatureSettings.setPartyCommandsEnabled(!FeatureSettings.partyCommandsEnabled())),
+            new Module("General", "Storage Overlay", "Shows all storage pages in an overlay when opening storage.",
+                    () -> net.livaddons.feature.storage.StorageOverlay.enabled,
+                    () -> {
+                        net.livaddons.feature.storage.StorageOverlay.enabled = !net.livaddons.feature.storage.StorageOverlay.enabled;
+                        FeatureSettings.save();
+                    }),
 
             new Module("Dungeons", "Highlights", "Highlight entities in dungeons",
                     FeatureSettings::highlightsEnabled,
@@ -43,6 +49,12 @@ public final class ModuleRegistry {
             new Module("Dungeons", "Dungeon Map", "Show the dungeon map on screen",
                     FeatureSettings::dungeonMapEnabled,
                     () -> FeatureSettings.setDungeonMapEnabled(!FeatureSettings.dungeonMapEnabled())),
+            new Module("Dungeons", "Leap Menu", "Custom Leap Menu and leap message",
+                    () -> LeapMenu.enabled,
+                    () -> {
+                        LeapMenu.enabled = !LeapMenu.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Dungeons", "Room Clear", "Mark cleared rooms",
                     FeatureSettings::roomClearEnabled,
                     () -> FeatureSettings.setRoomClearEnabled(!FeatureSettings.roomClearEnabled())),
@@ -50,7 +62,7 @@ public final class ModuleRegistry {
             new Module("Floor 7", "Terminal Waypoints", "Waypoints for terminals",
                     FeatureSettings::terminalWaypointsEnabled,
                     () -> FeatureSettings.setTerminalWaypointsEnabled(!FeatureSettings.terminalWaypointsEnabled())),
-            new Module("Floor 7", "Terminal Solver", "Solve terminals",
+            new Module("Floor 7", "Terminal Solver", "Renders solutions for Floor 7 terminals.",
                     FeatureSettings::terminalSolverEnabled,
                     () -> FeatureSettings.setTerminalSolverEnabled(!FeatureSettings.terminalSolverEnabled())),
             new Module("Floor 7", "Device Solver", "Solve devices",

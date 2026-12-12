@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.livaddons.data.PlayerDataManager;
 import net.livaddons.gui.LivAddonsScreen;
-import net.livaddons.feature.TerminalSolver;
 import net.livaddons.feature.TerminalWaypoints;
 import net.livaddons.feature.DeviceSolver;
 import net.livaddons.feature.WorldBoxRenderer;
@@ -49,13 +48,10 @@ public class LivAddonsClient implements ClientModInitializer {
             return command;
         });
 
-        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            MelodyAlert.onScreenOpened(client, screen);
-            if (screen instanceof AbstractContainerScreen<?> containerScreen) {
-                ScreenEvents.afterExtract(screen).register((ignored, graphics, mouseX, mouseY, delta) ->
-                        TerminalSolver.render(containerScreen, graphics));
-            }
-        });
+        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) ->
+                MelodyAlert.onScreenOpened(client, screen));
+        net.livaddons.feature.overlay.ContainerOverlays.register();
+        net.livaddons.feature.LeapMenu.init();
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             for (String name : new String[]{"witchaddons", "wa"}) {
@@ -70,7 +66,10 @@ public class LivAddonsClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            net.livaddons.feature.terminal.TerminalGui.tick(client);
+            net.livaddons.feature.storage.StorageOverlay.tick(client);
             if (client.level == null || client.player == null) return;
+            net.livaddons.feature.dungeon.DungeonTeam.tick(client);
 
             PlayerDataManager.getInstance().requestCosmeticDirectory();
             DeviceSolver.tick(client);

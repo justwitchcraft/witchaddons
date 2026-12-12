@@ -698,6 +698,62 @@ public final class Widgets {
         }
     }
 
+    // ------------------------------------------------------------------ keybind
+
+    public static final class Keybind extends Widget {
+        private final IntSupplier getter;
+        private final IntConsumer setter;
+        private final Anim hoverAnim = new Anim(200);
+        private boolean listening;
+
+        public Keybind(String name, IntSupplier getter, IntConsumer setter) {
+            super(name);
+            this.getter = getter;
+            this.setter = setter;
+        }
+
+        @Override
+        public void draw(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+            hoverAnim.update(hovered(mouseX, mouseY) ? 1f : 0f);
+            Style.background(g, x, y, width, height());
+            Style.hoverBar(g, x, y, height(), hoverAnim.value());
+            Style.nudgedText(g, name, x + 8f, y + 6f, hoverAnim.value());
+            String bind = listening ? "§b..." : "§7" + Keys.name(getter.getAsInt());
+            Draw.text(g, bind, x + width - Draw.width(bind) - 8f, y + 6f, Style.WHITE);
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (listening) {
+                listening = false;
+                return true;
+            }
+            if (inside(mouseX, mouseY, x, y, width, height())) {
+                listening = true;
+                Style.click(1f);
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void clearFocus() {
+            listening = false;
+        }
+
+        @Override
+        public boolean keyPressed(int key, int modifiers) {
+            if (!listening) return false;
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                listening = false;
+                return true;
+            }
+            setter.accept(key == GLFW.GLFW_KEY_BACKSPACE ? -1 : key);
+            listening = false;
+            return true;
+        }
+    }
+
     // ------------------------------------------------------------------ static rows
 
     /** Centered component, e.g. the cosmetics name preview. */

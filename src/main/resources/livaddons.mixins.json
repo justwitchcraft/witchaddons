@@ -20,7 +20,9 @@
     "SectionCompilerMixin",
     "SodiumChunkBuilderMixin",
     "ItemInHandRendererMixin",
-    "LivingEntitySwingMixin"
+    "LivingEntitySwingMixin",
+    "ContainerScreenRenderMixin",
+    "EntityRenderHideMixin"
   ],
   "injectors": {
     "defaultRequire": 1

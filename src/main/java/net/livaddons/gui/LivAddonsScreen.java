@@ -4,6 +4,9 @@ import net.livaddons.data.PlayerCosmeticData;
 import net.livaddons.data.PlayerDataManager;
 import net.livaddons.feature.Animations;
 import net.livaddons.feature.FeatureSettings;
+import net.livaddons.feature.LeapMenu;
+import net.livaddons.feature.storage.StorageOverlay;
+import net.livaddons.feature.terminal.TerminalGui;
 import net.livaddons.feature.ModuleRegistry;
 import net.livaddons.gui.clickgui.CategoryPanel;
 import net.livaddons.gui.clickgui.ConfigWindow;
@@ -372,6 +375,9 @@ public class LivAddonsScreen extends Screen {
             case "Melody Alert" -> list.add(new Widgets.TextField("Message", FeatureSettings::melodyAlertMessage,
                     FeatureSettings::setMelodyAlertMessage, 100).describe("Sent to party chat when you get melody."));
             case "Animations" -> addAnimationWidgets(list);
+            case "Leap Menu" -> addLeapMenuWidgets(list);
+            case "Terminal Solver" -> addTerminalWidgets(list);
+            case "Storage Overlay" -> addStorageWidgets(list);
             case "Terminals GUI" -> list.add(new Widgets.Toggle("Clear Background",
                     FeatureSettings::terminalsGuiClearBackground, FeatureSettings::setTerminalsGuiClearBackground));
             case "Cosmetics" -> {
@@ -405,6 +411,143 @@ public class LivAddonsScreen extends Screen {
             }
         }
         return list;
+    }
+
+    private static Widgets.Widget showIf(Widgets.Widget widget, java.util.function.BooleanSupplier condition) {
+        widget.visible = condition;
+        return widget;
+    }
+
+    private static void save() {
+        FeatureSettings.save();
+    }
+
+    private void addLeapMenuWidgets(List<Widgets.Widget> list) {
+        java.util.function.BooleanSupplier custom = () -> LeapMenu.customLeapMenu;
+        list.add(new Widgets.Section("Custom Menu"));
+        list.add(new Widgets.Toggle("Leap Menu", () -> LeapMenu.customLeapMenu,
+                v -> { LeapMenu.customLeapMenu = v; save(); }));
+        list.add(showIf(new Widgets.Dropdown("Render Mode", new String[]{"Default", "Wheel"},
+                () -> LeapMenu.renderMode, v -> { LeapMenu.renderMode = v; save(); })
+                .describe("Default is the standard 2x2 grid leap menu. Wheel shows all 5 players including yourself, so the order stays the same when you change class."),
+                custom));
+        list.add(new Widgets.Dropdown("Leap Order", new String[]{"A-Z Class", "A-Z Name", "Odin Sorting", "No Sorting"},
+                () -> LeapMenu.sorting, v -> { LeapMenu.sorting = v; save(); }).describe("How to sort the leap menu."));
+        list.add(new Widgets.Toggle("Left Click Only", () -> LeapMenu.leftClickOnly,
+                v -> { LeapMenu.leftClickOnly = v; save(); }).describe("Prevents leaping unless clicked with left mouse button"));
+        list.add(showIf(new Widgets.Section("Default"), custom));
+        list.add(showIf(new Widgets.Slider("Menu Scale", () -> LeapMenu.scale,
+                v -> { LeapMenu.scale = v; save(); }, 30, 100, ""), custom));
+        list.add(showIf(new Widgets.Toggle("Show Last Door Opener", () -> LeapMenu.showLastDoorOpener,
+                v -> { LeapMenu.showLastDoorOpener = v; save(); }), custom));
+        list.add(showIf(new Widgets.Toggle("Tint Dead Players", () -> LeapMenu.tintDeadPlayers,
+                v -> { LeapMenu.tintDeadPlayers = v; save(); }), custom));
+        list.add(showIf(new Widgets.Section("Leap Keybinds"), custom));
+        list.add(showIf(new Widgets.Toggle("Leap Keybinds", () -> LeapMenu.leapKeybinds,
+                v -> { LeapMenu.leapKeybinds = v; save(); }), custom));
+        java.util.function.BooleanSupplier keys = () -> LeapMenu.customLeapMenu && LeapMenu.leapKeybinds;
+        list.add(showIf(new Widgets.Dropdown("Mode", new String[]{"Corners", "Class"},
+                () -> LeapMenu.keybindMode, v -> { LeapMenu.keybindMode = v; save(); }), keys));
+        for (int i = 0; i < LeapMenu.slotKeys.length; i++) {
+            final int index = i;
+            list.add(showIf(new Widgets.Keybind("Slot " + (i + 1), () -> LeapMenu.slotKeys[index],
+                    v -> { LeapMenu.slotKeys[index] = v; save(); }), () -> keys.getAsBoolean() && LeapMenu.keybindMode == 0));
+        }
+        String[] classes = {"Archer", "Berserk", "Healer", "Mage", "Tank"};
+        for (int i = 0; i < classes.length; i++) {
+            final int index = i;
+            list.add(showIf(new Widgets.Keybind(classes[i], () -> LeapMenu.classKeys[index],
+                    v -> { LeapMenu.classKeys[index] = v; save(); }), () -> keys.getAsBoolean() && LeapMenu.keybindMode == 1));
+        }
+        list.add(new Widgets.Section("Extras"));
+        list.add(new Widgets.Toggle("Announce Leap", () -> LeapMenu.announceSpiritLeaps,
+                v -> { LeapMenu.announceSpiritLeaps = v; save(); }));
+        list.add(showIf(new Widgets.TextField("Leap Message", () -> LeapMenu.leapMessage,
+                v -> { LeapMenu.leapMessage = v; save(); }, 100).describe("replaces {name} with the player name"),
+                () -> LeapMenu.announceSpiritLeaps));
+        list.add(new Widgets.Toggle("Hide Players", () -> LeapMenu.hideAfterLeap,
+                v -> { LeapMenu.hideAfterLeap = v; save(); }).describe("Hides players for a certain amount of time after you leap"));
+        list.add(showIf(new Widgets.DecimalSlider("Hide Time", () -> LeapMenu.hideTime,
+                v -> { LeapMenu.hideTime = v; save(); }, 0.5, 5.0, 0.1), () -> LeapMenu.hideAfterLeap));
+    }
+
+    /** Color picker for an ARGB setting that keeps the existing alpha. */
+    private static Widgets.Widget argbPicker(String name, java.util.function.IntSupplier getter, java.util.function.IntConsumer setter) {
+        return new Widgets.ColorPicker(name, () -> getter.getAsInt() & 0xFFFFFF,
+                rgb -> { setter.accept((getter.getAsInt() & 0xFF000000) | (rgb & 0xFFFFFF)); save(); });
+    }
+
+    private void addTerminalWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Section("Toggles"));
+        list.add(new Widgets.Toggle("Red-Green", () -> TerminalGui.redGreenTerm, v -> { TerminalGui.redGreenTerm = v; save(); }));
+        list.add(new Widgets.Toggle("Colors", () -> TerminalGui.colorsTerm, v -> { TerminalGui.colorsTerm = v; save(); }));
+        list.add(new Widgets.Toggle("Start-With", () -> TerminalGui.startsWithTerm, v -> { TerminalGui.startsWithTerm = v; save(); }));
+        list.add(new Widgets.Toggle("Rubix", () -> TerminalGui.rubixTerm, v -> { TerminalGui.rubixTerm = v; save(); }));
+        list.add(new Widgets.Toggle("Numbers", () -> TerminalGui.numbersTerm, v -> { TerminalGui.numbersTerm = v; save(); }));
+        list.add(new Widgets.Toggle("Melody", () -> TerminalGui.melodyTerm, v -> { TerminalGui.melodyTerm = v; save(); }));
+        list.add(new Widgets.Section("Sounds"));
+        list.add(new Widgets.Toggle("Terminal Sounds", () -> TerminalGui.soundsEnabled, v -> { TerminalGui.soundsEnabled = v; save(); }));
+        list.add(new Widgets.Section("Settings"));
+        list.add(new Widgets.DecimalSlider("Custom Menu's Scale", () -> TerminalGui.scale,
+                v -> { TerminalGui.scale = v; save(); }, 0.1, 2.0, 0.01));
+        list.add(new Widgets.DecimalSlider("Slot Gap", () -> TerminalGui.slotGap,
+                v -> { TerminalGui.slotGap = v; save(); }, 0.0, 8.0, 0.5));
+        list.add(new Widgets.DecimalSlider("Padding", () -> TerminalGui.padding,
+                v -> { TerminalGui.padding = v; save(); }, 0.0, 12.0, 0.5));
+        list.add(new Widgets.Dropdown("Slot Style", new String[]{"Rect", "Bordered-Rect", "Button"},
+                () -> TerminalGui.slotStyle, v -> { TerminalGui.slotStyle = v; save(); }));
+        list.add(new Widgets.Slider("First Click delay", () -> TerminalGui.fcDelay,
+                v -> { TerminalGui.fcDelay = v; save(); }, 0, 400, "ms")
+                .describe("The delay for how long a terminal will block clicks when you open it"));
+        list.add(new Widgets.Slider("Break Timeout", () -> TerminalGui.breakTimeout,
+                v -> { TerminalGui.breakTimeout = v; save(); }, 300, 800, "ms")
+                .describe("How long should the solver wait for a click to be confirmed by hypixel"));
+        list.add(new Widgets.Slider("Max CPS", () -> TerminalGui.maxCps,
+                v -> { TerminalGui.maxCps = v; save(); }, 1, 20, " CPS")
+                .describe("How many drop button presses should register in a second"));
+        list.add(argbPicker("Background Color", () -> TerminalGui.backgroundColor, v -> TerminalGui.backgroundColor = v));
+        list.add(argbPicker("Border Color", () -> TerminalGui.borderColor, v -> TerminalGui.borderColor = v));
+        list.add(new Widgets.Toggle("Rainbow Border", () -> TerminalGui.rainbowBorder, v -> { TerminalGui.rainbowBorder = v; save(); })
+                .describe("Animate a rainbow gradient around the terminal menu. Opacity follows Border Color."));
+        list.add(showIf(new Widgets.DecimalSlider("Rainbow Border Speed", () -> TerminalGui.rainbowBorderSpeed,
+                v -> { TerminalGui.rainbowBorderSpeed = v; save(); }, 0.1, 3.0, 0.1), () -> TerminalGui.rainbowBorder));
+        list.add(argbPicker("Title Text Color", () -> TerminalGui.titleColor, v -> TerminalGui.titleColor = v));
+        list.add(argbPicker("Overlay Text Color", () -> TerminalGui.overlayTextColor, v -> TerminalGui.overlayTextColor = v));
+        list.add(argbPicker("Solution Color", () -> TerminalGui.solutionColor, v -> TerminalGui.solutionColor = v));
+        list.add(showIf(new Widgets.Section("Rubix"), () -> TerminalGui.rubixTerm));
+        list.add(showIf(argbPicker("Rubix: Positive (+)", () -> TerminalGui.positiveColor, v -> TerminalGui.positiveColor = v),
+                () -> TerminalGui.rubixTerm));
+        list.add(showIf(argbPicker("Rubix: Negative (-)", () -> TerminalGui.negativeColor, v -> TerminalGui.negativeColor = v),
+                () -> TerminalGui.rubixTerm));
+        list.add(showIf(new Widgets.Section("Numbers"), () -> TerminalGui.numbersTerm));
+        list.add(showIf(new Widgets.Toggle("Show Numbers", () -> TerminalGui.showNumbers,
+                v -> { TerminalGui.showNumbers = v; save(); }), () -> TerminalGui.numbersTerm));
+        list.add(showIf(argbPicker("1st Click Color", () -> TerminalGui.firstColor, v -> TerminalGui.firstColor = v),
+                () -> TerminalGui.numbersTerm));
+        list.add(showIf(argbPicker("2nd Click Color", () -> TerminalGui.secondColor, v -> TerminalGui.secondColor = v),
+                () -> TerminalGui.numbersTerm));
+        list.add(showIf(argbPicker("3rd Click Color", () -> TerminalGui.thirdColor, v -> TerminalGui.thirdColor = v),
+                () -> TerminalGui.numbersTerm));
+        list.add(showIf(new Widgets.Section("Melody"), () -> TerminalGui.melodyTerm));
+        list.add(showIf(argbPicker("Melody: Column", () -> TerminalGui.columnColor, v -> TerminalGui.columnColor = v),
+                () -> TerminalGui.melodyTerm));
+        list.add(showIf(argbPicker("Melody: Indicator", () -> TerminalGui.indicatorColor, v -> TerminalGui.indicatorColor = v),
+                () -> TerminalGui.melodyTerm));
+        list.add(showIf(argbPicker("Melody: Wrong", () -> TerminalGui.wrongColor, v -> TerminalGui.wrongColor = v),
+                () -> TerminalGui.melodyTerm));
+    }
+
+    private void addStorageWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.DecimalSlider("Scale", () -> StorageOverlay.scale,
+                v -> { StorageOverlay.scale = v; save(); }, 0.5, 2.0, 0.05).describe("The scale of the menu"));
+        list.add(new Widgets.Slider("Columns", () -> StorageOverlay.columns,
+                v -> { StorageOverlay.columns = v; save(); }, 1, 10, "").describe("The number of max pages to show on each row"));
+        list.add(new Widgets.Slider("Max Height", () -> StorageOverlay.maxHeight,
+                v -> { StorageOverlay.maxHeight = v; save(); }, 80, 600, "").describe("The maximum height of the entire menu"));
+        list.add(new Widgets.Slider("Scroll Speed", () -> StorageOverlay.scrollSpeed,
+                v -> { StorageOverlay.scrollSpeed = v; save(); }, 1, 50, "").describe("How fast you scroll"));
+        list.add(new Widgets.Toggle("Retain Scroll", () -> StorageOverlay.retainScroll,
+                v -> { StorageOverlay.retainScroll = v; save(); }).describe("Keeps the scroll offset after closing the menu"));
     }
 
     private void addAnimationWidgets(List<Widgets.Widget> list) {
