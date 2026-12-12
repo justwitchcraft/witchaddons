@@ -3,6 +3,7 @@ package net.livaddons.gui;
 import net.livaddons.data.PlayerCosmeticData;
 import net.livaddons.data.PlayerDataManager;
 import net.livaddons.feature.FeatureSettings;
+import net.livaddons.feature.ModuleRegistry;
 import net.livaddons.gui.render.SmoothRoundedRect;
 import net.livaddons.gui.render.SmoothText;
 import net.livaddons.net.ApiClient;
@@ -91,7 +92,8 @@ public class LivAddonsScreen extends Screen {
     private SmoothField searchField;
     private Row draggedRow;
     private int capturingCommandKey = -1;
-    private boolean cosmeticsEnabled;
+    /** Module whose toggle key is being assigned, or null. */
+    private String capturingModuleKey;
     private int colorTarget;
     private boolean bold;
     private boolean italic;
@@ -111,7 +113,6 @@ public class LivAddonsScreen extends Screen {
         super.init();
         layout();
         loadData();
-        cosmeticsEnabled = PlayerDataManager.getInstance().areCosmeticsVisible();
 
         PlayerCosmeticData data = currentData();
         Minecraft client = Minecraft.getInstance();
@@ -192,7 +193,7 @@ public class LivAddonsScreen extends Screen {
 
     // ---------------------------------------------------------------- rows
 
-    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO, PREVIEW, COLOR, PICKER }
+    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO, PREVIEW, COLOR, PICKER, BIND }
 
     private static final class Row {
         final Kind kind;
@@ -294,78 +295,15 @@ public class LivAddonsScreen extends Screen {
 
     private List<Row> allModules() {
         List<Row> list = new ArrayList<>();
-        list.add(module("General", "Copy Chat", "Click chat messages to copy them",
-                FeatureSettings::copyChatEnabled,
-                () -> FeatureSettings.setCopyChatEnabled(!FeatureSettings.copyChatEnabled())));
-        list.add(module("General", "Command Keybinds", "Run commands with your own keys",
-                FeatureSettings::commandKeybindsEnabled,
-                () -> FeatureSettings.setCommandKeybindsEnabled(!FeatureSettings.commandKeybindsEnabled())));
-        list.add(module("General", "Party Commands", "!commands in party chat",
-                FeatureSettings::partyCommandsEnabled,
-                () -> FeatureSettings.setPartyCommandsEnabled(!FeatureSettings.partyCommandsEnabled())));
-
-        list.add(module("Dungeons", "Highlights", "Highlight entities in dungeons",
-                FeatureSettings::highlightsEnabled,
-                () -> FeatureSettings.setHighlightsEnabled(!FeatureSettings.highlightsEnabled())));
-        list.add(module("Dungeons", "Lava to Water", "Render lava as water",
-                FeatureSettings::lavaToWaterEnabled,
-                () -> FeatureSettings.setLavaToWaterEnabled(!FeatureSettings.lavaToWaterEnabled())));
-        list.add(module("Dungeons", "Diorite To Glass", "Replace diorite with glass",
-                FeatureSettings::dioriteToGlassEnabled,
-                () -> FeatureSettings.setDioriteToGlassEnabled(!FeatureSettings.dioriteToGlassEnabled())));
-        list.add(module("Dungeons", "Dungeon Finish Song", "Play a song when the run ends",
-                FeatureSettings::dungeonFinishSongEnabled,
-                () -> FeatureSettings.setDungeonFinishSongEnabled(!FeatureSettings.dungeonFinishSongEnabled())));
-        list.add(module("Dungeons", "Leap Alert", "Notify about leaps",
-                FeatureSettings::leapAlertEnabled,
-                () -> FeatureSettings.setLeapAlertEnabled(!FeatureSettings.leapAlertEnabled())));
-        list.add(module("Dungeons", "Dungeon Map", "Show the dungeon map on screen",
-                FeatureSettings::dungeonMapEnabled,
-                () -> FeatureSettings.setDungeonMapEnabled(!FeatureSettings.dungeonMapEnabled())));
-        list.add(module("Dungeons", "Room Clear", "Mark cleared rooms",
-                FeatureSettings::roomClearEnabled,
-                () -> FeatureSettings.setRoomClearEnabled(!FeatureSettings.roomClearEnabled())));
-
-        list.add(module("Floor 7", "Terminal Waypoints", "Waypoints for terminals",
-                FeatureSettings::terminalWaypointsEnabled,
-                () -> FeatureSettings.setTerminalWaypointsEnabled(!FeatureSettings.terminalWaypointsEnabled())));
-        list.add(module("Floor 7", "Terminal Solver", "Solve terminals",
-                FeatureSettings::terminalSolverEnabled,
-                () -> FeatureSettings.setTerminalSolverEnabled(!FeatureSettings.terminalSolverEnabled())));
-        list.add(module("Floor 7", "Device Solver", "Solve devices",
-                FeatureSettings::deviceSolverEnabled,
-                () -> FeatureSettings.setDeviceSolverEnabled(!FeatureSettings.deviceSolverEnabled())));
-        list.add(module("Floor 7", "Melody Alert", "Tell your party when you get melody",
-                FeatureSettings::melodyAlertEnabled,
-                () -> FeatureSettings.setMelodyAlertEnabled(!FeatureSettings.melodyAlertEnabled())));
-        list.add(module("Floor 7", "Terminals GUI", "Custom terminal interface",
-                FeatureSettings::terminalsGuiEnabled,
-                () -> FeatureSettings.setTerminalsGuiEnabled(!FeatureSettings.terminalsGuiEnabled())));
-        list.add(module("Floor 7", "3x3 Highlights", "Highlight the 3x3 device",
-                FeatureSettings::threeByThreeHighlightsEnabled,
-                () -> FeatureSettings.setThreeByThreeHighlightsEnabled(
-                        !FeatureSettings.threeByThreeHighlightsEnabled())));
-
-        list.add(module("Render", "Disable Fire", "Hide the burning overlay",
-                FeatureSettings::disableFireEnabled,
-                () -> FeatureSettings.setDisableFireEnabled(!FeatureSettings.disableFireEnabled())));
-
-        list.add(module("Misc", "Cosmetics", "Custom nickname and gradient",
-                () -> cosmeticsEnabled, () -> {
-                    cosmeticsEnabled = !cosmeticsEnabled;
-                    PlayerDataManager.getInstance().setCosmeticsVisible(cosmeticsEnabled);
-                }));
-        list.add(module("Misc", "Click GUI", "Colors of HUD elements", null, null));
-        list.add(module("Misc", "GUI Positions", "Move HUD elements", null, null));
+        for (ModuleRegistry.Module module : ModuleRegistry.all()) {
+            list.add(module(module.category(), module.name(), module.note(), module.enabled(), module.toggle()));
+        }
         return list;
     }
 
+    /** Every module has its own settings page (at least Enabled and a toggle key). */
     private boolean hasSettings(String module) {
-        return switch (module) {
-            case "Copy Chat", "Command Keybinds", "Party Commands", "Highlights", "Dungeon Map", "Room Clear",
-                    "Melody Alert", "Terminals GUI", "Cosmetics", "Click GUI" -> true;
-            default -> false;
-        };
+        return true;
     }
 
     private List<Row> settingsRows(String module) {
@@ -373,10 +311,15 @@ public class LivAddonsScreen extends Screen {
         for (Row row : allModules()) {
             if (row.label.equals(module) && row.on != null) {
                 list.add(toggle("Enabled", row.on, row.action));
+                Row bind = new Row(Kind.BIND, "Toggle key");
+                bind.pickerId = module;
+                list.add(bind);
                 break;
             }
         }
         switch (module) {
+            case "GUI Positions" -> list.add(button("Open editor",
+                    () -> Minecraft.getInstance().gui.setScreen(new GuiPositionsScreen())));
             case "Copy Chat" -> list.add(cycle("Mode", this::copyChatModeName,
                     () -> FeatureSettings.setCopyChatMode((FeatureSettings.copyChatMode() + 1) % 3)));
             case "Command Keybinds" -> {
@@ -762,6 +705,20 @@ public class LivAddonsScreen extends Screen {
                         SmoothText.centerY(row.y, row.height, SMALL), SMALL, MUTED);
             }
             case PICKER -> renderPicker(graphics, row);
+            case BIND -> {
+                SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
+                boolean capturing = row.pickerId.equals(capturingModuleKey);
+                int keyCode = FeatureSettings.moduleKeybind(row.pickerId);
+                String keyLabel = capturing ? "Press a key" : keyName(keyCode);
+                int keyWidth = Math.max(68, SmoothText.width(keyLabel, SMALL) + 16);
+                int keyX = row.x + row.w - keyWidth - 6;
+                int keyY = row.y + (row.height - 18) / 2;
+                boolean keyHover = inside(mouseX, mouseY, keyX, keyY, keyWidth, 18);
+                SmoothRoundedRect.draw(graphics, keyX, keyY, keyWidth, 18, RADIUS,
+                        capturing ? withAlpha(accent, 0.25f) : keyHover ? CONTROL_HOVER : CONTROL);
+                SmoothText.drawCentered(graphics, keyLabel, keyX + keyWidth / 2,
+                        SmoothText.centerY(keyY, 18, SMALL), SMALL, capturing || keyCode >= 0 ? accent : MUTED, false);
+            }
             case KEYBIND -> {
                 boolean capturing = capturingCommandKey == row.index;
                 int keyCode = FeatureSettings.commandKeybinds().get(row.index).keyCode();
@@ -980,6 +937,7 @@ public class LivAddonsScreen extends Screen {
         int button = event.button();
         refreshRows();
         capturingCommandKey = -1;
+        capturingModuleKey = null;
 
         if (fieldUnderMouse(mouseX, mouseY)) return super.mouseClicked(event, consumed);
         setFocused(null);
@@ -1034,6 +992,9 @@ public class LivAddonsScreen extends Screen {
             case COLOR -> {
                 if (button == 0) openColorPicker(row);
             }
+            case BIND -> {
+                if (button == 0) capturingModuleKey = row.pickerId;
+            }
             case PICKER -> {
                 if (button == 0) clickPicker(row, mouseX, mouseY);
             }
@@ -1068,6 +1029,7 @@ public class LivAddonsScreen extends Screen {
         selectedModule = row.label;
         scroll = scrollTarget = 0;
         capturingCommandKey = -1;
+        capturingModuleKey = null;
     }
 
     private void closeSettings() {
@@ -1076,6 +1038,7 @@ public class LivAddonsScreen extends Screen {
         selectedModule = null;
         scroll = scrollTarget = 0;
         capturingCommandKey = -1;
+        capturingModuleKey = null;
     }
 
     private boolean fieldUnderMouse(double mouseX, double mouseY) {
@@ -1129,12 +1092,19 @@ public class LivAddonsScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (capturingModuleKey != null) {
+            int key = event.key();
+            FeatureSettings.setModuleKeybind(capturingModuleKey, key == GLFW.GLFW_KEY_ESCAPE ? -1 : key);
+            capturingModuleKey = null;
+            return true;
+        }
         if (capturingCommandKey >= 0 && capturingCommandKey < FeatureSettings.commandKeybinds().size()) {
             int key = event.key();
             FeatureSettings.CommandKeybind binding = FeatureSettings.commandKeybinds().get(capturingCommandKey);
             FeatureSettings.setCommandKeybind(capturingCommandKey,
                     key == GLFW.GLFW_KEY_ESCAPE ? -1 : key, binding.command());
             capturingCommandKey = -1;
+        capturingModuleKey = null;
             return true;
         }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE && selectedModule != null) {
