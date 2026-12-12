@@ -135,7 +135,7 @@ public final class SmoothText {
                 image.setPixel(px, py, (pixel & 0xFF000000) | (key.color & 0xFFFFFF));
             }
         }
-        return new Entry(new DynamicTexture(() -> "LivAddons text", image), w, h);
+        return new Entry(new DynamicTexture(() -> "WitchAddons text", image), w, h);
     }
 
     public static void close() {

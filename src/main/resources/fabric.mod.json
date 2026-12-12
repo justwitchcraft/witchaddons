@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "livaddons",
-  "name": "LivAddons",
+  "name": "WitchAddons",
   "version": "${version}",
   "description": "A Hypixel SkyBlock dungeon utility mod designed to improve the overall gameplay experience with helpful quality-of-life features, extensive customization, and player cosmetics.",
   "authors": [

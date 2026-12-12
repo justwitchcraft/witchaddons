@@ -35,7 +35,7 @@ public class LivAddonsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        System.out.println("[LivAddons] Initializing LivAddons Client...");
+        System.out.println("[WitchAddons] Initializing WitchAddons Client...");
         FeatureSettings.load();
         TerminalsHud.register();
         DungeonMapHud.register();
@@ -58,13 +58,15 @@ public class LivAddonsClient implements ClientModInitializer {
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommands.literal("livaddons")
-                    .executes(context -> {
-                        Minecraft client = Minecraft.getInstance();
-                        client.execute(() -> client.gui.setScreen(new LivAddonsScreen()));
-                        return 1;
-                    })
-            );
+            for (String name : new String[]{"witchaddons", "wa"}) {
+                dispatcher.register(ClientCommands.literal(name)
+                        .executes(context -> {
+                            Minecraft client = Minecraft.getInstance();
+                            client.execute(() -> client.gui.setScreen(new LivAddonsScreen()));
+                            return 1;
+                        })
+                );
+            }
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

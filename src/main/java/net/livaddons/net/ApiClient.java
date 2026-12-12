@@ -58,7 +58,7 @@ public class ApiClient {
                     return null;
                 })
                 .exceptionally(ex -> {
-                    System.err.println("[LivAddons] Error fetching profile for " + uuid + ": " + ex.getMessage());
+                    System.err.println("[WitchAddons] Error fetching profile for " + uuid + ": " + ex.getMessage());
                     return null;
                 });
     }
@@ -100,7 +100,7 @@ public class ApiClient {
                     return result;
                 })
                 .exceptionally(ex -> {
-                    System.err.println("[LivAddons] Error bulk fetching profiles: " + ex.getMessage());
+                    System.err.println("[WitchAddons] Error bulk fetching profiles: " + ex.getMessage());
                     return Collections.emptyMap();
                 });
     }
@@ -137,7 +137,7 @@ public class ApiClient {
                     return result;
                 })
                 .exceptionally(ex -> {
-                    System.err.println("[LivAddons] Error fetching cosmetic directory: " + ex.getMessage());
+                    System.err.println("[WitchAddons] Error fetching cosmetic directory: " + ex.getMessage());
                     return Collections.emptyMap();
                 });
     }
@@ -173,7 +173,7 @@ public class ApiClient {
                     return new SyncResult(false, "Mojang authentication failed (" + joinResponse.statusCode() + ")");
                 }
             } catch (Exception e) {
-                System.err.println("[LivAddons] Mojang join failed: " + e.getMessage());
+                System.err.println("[WitchAddons] Mojang join failed: " + e.getMessage());
                 return new SyncResult(false, "Mojang session authentication failed: " + e.getMessage());
             }
 
@@ -197,13 +197,13 @@ public class ApiClient {
                 } else {
                     String body = response.body() == null ? "" : response.body().trim();
                     if (body.length() > 120) body = body.substring(0, 120);
-                    System.err.println("[LivAddons] Sync server response "
+                    System.err.println("[WitchAddons] Sync server response "
                             + response.statusCode() + ": " + body);
                     return new SyncResult(false, "Server error (" + response.statusCode()
                             + ")" + (body.isEmpty() ? "" : ": " + body));
                 }
             } catch (Exception ex) {
-                System.err.println("[LivAddons] Error syncing profile: " + ex.getMessage());
+                System.err.println("[WitchAddons] Error syncing profile: " + ex.getMessage());
                 return new SyncResult(false, "Connection error: " + ex.getMessage());
             }
         });

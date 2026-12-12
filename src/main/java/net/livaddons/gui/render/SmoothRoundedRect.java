@@ -69,7 +69,7 @@ public final class SmoothRoundedRect {
                 image.setPixel(px, py, (int) Math.round(baseAlpha * coverage) << 24 | rgb);
             }
         }
-        return new DynamicTexture(() -> "LivAddons rounded corner r=" + key.radius, image);
+        return new DynamicTexture(() -> "WitchAddons rounded corner r=" + key.radius, image);
     }
 
     private static GpuSampler sampler() {

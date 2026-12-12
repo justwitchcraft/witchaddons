@@ -1,8 +1,8 @@
-# LivAddons (This mod works only on Hypixel)
+# WitchAddons (This mod works only on Hypixel)
 
-**LivAddons** is a feature-packed Minecraft Fabric mod focused on improving the Hypixel SkyBlock experience. It includes a wide range of Dungeon utilities, quality-of-life features, and synchronized cosmetics that are shared with other LivAddons users.
+**WitchAddons** is a feature-packed Minecraft Fabric mod focused on improving the Hypixel SkyBlock experience. It includes a wide range of Dungeon utilities, quality-of-life features, and synchronized cosmetics that are shared with other WitchAddons users.
 
-All cosmetics are automatically synchronized and visible to any other players running the LivAddons mod.
+All cosmetics are automatically synchronized and visible to any other players running the WitchAddons mod.
 
 <img width="2559" height="1366" alt="image" src="https://github.com/user-attachments/assets/8315d8a1-8408-497a-925a-b2f8dc877fee" />
 
@@ -39,7 +39,7 @@ All cosmetics are automatically synchronized and visible to any other players ru
 - **HEX Color Gradients** — Create colorful nickname gradients using custom HEX colors.
 - **Text Formatting** — Toggle bold and italic formatting.
 - **Dynamic Player Height** — Change your visual player height.
-- **Real-Time Synchronization** — Cosmetics are synchronized between LivAddons users.
+- **Real-Time Synchronization** — Cosmetics are synchronized between WitchAddons users.
 
 ## Miscellaneous
 - **Click GUI** — Customize GUI colors.
@@ -51,7 +51,7 @@ All cosmetics are automatically synchronized and visible to any other players ru
 
 | Command | Description |
 |---------|-------------|
-| `/livaddons` | Opens the LivAddons Click GUI. |
+| `/witchaddons`, `/wa` | Opens the WitchAddons Click GUI. |
 
 ---
 
@@ -59,9 +59,9 @@ All cosmetics are automatically synchronized and visible to any other players ru
 
 1. Install **Minecraft 26.2**.
 2. Install **Fabric Loader** (`0.20.1+` or newer) and **Fabric API**.
-3. Download the latest **LivAddons** release.
+3. Download the latest **WitchAddons** release.
 4. Place the `.jar` file into your `.minecraft/mods` folder.
-5. Launch Minecraft, join **Hypixel**, and run `/livaddons`.
+5. Launch Minecraft, join **Hypixel**, and run `/witchaddons` (or `/wa`).
 
 ---
 

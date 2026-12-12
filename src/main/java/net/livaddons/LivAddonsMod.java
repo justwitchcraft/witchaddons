@@ -10,15 +10,18 @@ public class LivAddonsMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        System.out.println("[LivAddons] Initializing LivAddons Fabric...");
+        System.out.println("[WitchAddons] Initializing WitchAddons Fabric...");
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(Commands.literal("livaddons")
-                    .executes(context -> {
-                        context.getSource().sendSuccess(() -> Component.literal("§aOpening LivAddons menu..."), false);
-                        return 1;
-                    })
-            );
+            for (String name : new String[]{"witchaddons", "wa"}) {
+                dispatcher.register(Commands.literal(name)
+                        .executes(context -> {
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal("§aOpening WitchAddons menu..."), false);
+                            return 1;
+                        })
+                );
+            }
         });
     }
 }

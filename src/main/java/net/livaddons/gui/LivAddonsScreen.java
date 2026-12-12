@@ -101,7 +101,7 @@ public class LivAddonsScreen extends Screen {
     private boolean syncing;
 
     public LivAddonsScreen() {
-        super(Component.literal("LivAddons"));
+        super(Component.literal("WitchAddons"));
     }
 
     // ---------------------------------------------------------------- setup
@@ -588,9 +588,9 @@ public class LivAddonsScreen extends Screen {
         graphics.fill(left + 1, top + HEADER_H - RADIUS, left + panelWidth - 1, top + HEADER_H, header);
         graphics.fill(left + 1, top + HEADER_H, left + panelWidth - 1, top + HEADER_H + 1, LINE);
         graphics.fill(left + 14, top + 12, left + 16, top + HEADER_H - 11, accent);
-        SmoothText.draw(graphics, "LivAddons", left + 22, SmoothText.centerY(top + 1, HEADER_H, TITLE),
+        SmoothText.draw(graphics, "WitchAddons", left + 22, SmoothText.centerY(top + 1, HEADER_H, TITLE),
                 TITLE, TEXT, true);
-        int titleWidth = SmoothText.width("LivAddons", TITLE, true);
+        int titleWidth = SmoothText.width("WitchAddons", TITLE, true);
         SmoothText.draw(graphics, "v" + modVersion(), left + 28 + titleWidth,
                 SmoothText.centerY(top + 1, HEADER_H, SMALL) + 1, SMALL, DIM);
 

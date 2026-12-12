@@ -19,7 +19,7 @@ public final class FeatureSettings {
     private static boolean terminalSolver;
     private static boolean deviceSolver;
     private static boolean melodyAlert;
-    private static String melodyAlertMessage = "[LivAddons] Melody terminal started";
+    private static String melodyAlertMessage = "[WitchAddons] Melody terminal started";
     private static boolean terminalsGui;
     private static boolean terminalsGuiClearBackground;
     private static int terminalsGuiX = 10;
@@ -105,7 +105,7 @@ public final class FeatureSettings {
 
     public static void setMelodyAlertMessage(String message) {
         melodyAlertMessage = message == null || message.isBlank()
-                ? "[LivAddons] Melody terminal started" : message;
+                ? "[WitchAddons] Melody terminal started" : message;
         save();
     }
 
@@ -272,7 +272,7 @@ public final class FeatureSettings {
                 }
             }
         } catch (Exception e) {
-            System.err.println("[LivAddons] Could not load config: " + e.getMessage());
+            System.err.println("[WitchAddons] Could not load config: " + e.getMessage());
         }
     }
 
@@ -327,7 +327,7 @@ public final class FeatureSettings {
             Files.createDirectories(path.getParent());
             Files.writeString(path, GSON.toJson(o));
         } catch (Exception e) {
-            System.err.println("[LivAddons] Could not save config: " + e.getMessage());
+            System.err.println("[WitchAddons] Could not save config: " + e.getMessage());
         }
     }
 
