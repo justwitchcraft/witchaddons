@@ -57,7 +57,10 @@ func TestSyncAndFetch(t *testing.T) {
 	if rec := do(t, h, "GET", "/api/user/"+testUUID, nil, nil); rec.Code != http.StatusNotFound {
 		t.Fatalf("missing profile: want 404, got %d", rec.Code)
 	}
-	if rec := do(t, h, "POST", "/api/user/sync", syncBody("wrong"), nil); rec.Code != http.StatusUnauthorized {
+	if rec := do(t, h, "POST", "/api/user/sync", syncBody("not hex!"), nil); rec.Code != http.StatusBadRequest {
+		t.Fatalf("bad serverId: want 400, got %d", rec.Code)
+	}
+	if rec := do(t, h, "POST", "/api/user/sync", syncBody("deadbeef"), nil); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("bad session: want 401, got %d", rec.Code)
 	}
 	if rec := do(t, h, "POST", "/api/user/sync", syncBody("abc123"), nil); rec.Code != http.StatusOK {
