@@ -3,9 +3,10 @@ package net.livaddons.gui;
 import net.livaddons.data.PlayerCosmeticData;
 import net.livaddons.data.PlayerDataManager;
 import net.livaddons.feature.FeatureSettings;
+import net.livaddons.gui.render.SmoothRoundedRect;
+import net.livaddons.gui.render.SmoothText;
 import net.livaddons.net.ApiClient;
 import net.livaddons.util.TextGradientUtil;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,33 +17,44 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * Single-panel settings menu: header, category sidebar on the left, searchable module list on the
- * right. Left click toggles a module, right click (or the arrow) opens its settings in the same panel.
+ * Single-panel settings menu rendered with the bundled Inter font and antialiased rounded shapes:
+ * header, category sidebar on the left, searchable module list on the right. Left click toggles a
+ * module, right click (or the arrow) opens its settings inside the same panel.
  */
 public class LivAddonsScreen extends Screen {
-    private static final int TEXT = 0xFFDADADA;
+    private static final int TEXT = 0xFFE6E6EB;
     private static final int MUTED = 0xFF92929C;
-    private static final int DIM = 0xFF686A75;
-    private static final int LINE = 0xFF292A33;
-    private static final int ROW = 0xFF17181F;
-    private static final int ROW_HOVER = 0xFF1D1E27;
-    private static final int BUTTON = 0xFF22232B;
-    private static final int BUTTON_HOVER = 0xFF2A2C36;
-    private static final int OFF = 0xFF3A3B46;
-    private static final int HEADER_H = 28;
-    private static final int ROW_H = 24;
-    private static final int MODULE_H = 30;
-    private static final int ROW_GAP = 4;
-    private static final int TAB_H = 20;
-    private static final int TAB_STEP = 22;
+    private static final int DIM = 0xFF5F606B;
+    private static final int LINE = 0xFF24252D;
+    private static final int ROW = 0xFF16171D;
+    private static final int ROW_HOVER = 0xFF1D1E26;
+    private static final int CONTROL = 0xFF20212A;
+    private static final int CONTROL_HOVER = 0xFF282A34;
+    private static final int OFF = 0xFF34353F;
+    private static final int KNOB = 0xFFF4F4F7;
+    private static final int DANGER = 0xFFE58A9A;
+
+    private static final float TITLE = 11f;
+    private static final float LABEL = 9f;
+    private static final float SMALL = 7.5f;
+
+    private static final int HEADER_H = 36;
+    private static final int ROW_H = 26;
+    private static final int MODULE_H = 34;
+    private static final int ROW_GAP = 5;
+    private static final int TAB_H = 24;
+    private static final int TAB_STEP = 27;
+    private static final long OPEN_NS = 220_000_000L;
     private static final String[] CATEGORIES = {"General", "Dungeons", "Floor 7", "Render", "Misc"};
 
     private static String lastCategory = "General";
@@ -51,18 +63,21 @@ public class LivAddonsScreen extends Screen {
     private String category = lastCategory;
     private String selectedModule;
     private String query = lastQuery;
-    private int scroll;
+    private float scroll;
+    private float scrollTarget;
     private int contentHeight;
     private int left, top, panelWidth, panelHeight, sidebarWidth, contentX, contentWidth, viewTop, viewBottom;
+    private long openedAt;
 
     private final List<Row> rows = new ArrayList<>();
+    private final Map<String, Float> animations = new HashMap<>();
     private final List<String> activeCosmetics = new ArrayList<>();
-    private final List<EditBox> commandFields = new ArrayList<>();
-    private EditBox nickField;
-    private EditBox startColorField;
-    private EditBox endColorField;
-    private EditBox melodyMessageField;
-    private EditBox searchField;
+    private final List<SmoothField> commandFields = new ArrayList<>();
+    private SmoothField nickField;
+    private SmoothField startColorField;
+    private SmoothField endColorField;
+    private SmoothField melodyMessageField;
+    private SmoothField searchField;
     private Row draggedRow;
     private int capturingCommandKey = -1;
     private boolean cosmeticsEnabled;
@@ -70,7 +85,8 @@ public class LivAddonsScreen extends Screen {
     private boolean bold;
     private boolean italic;
     private float visualHeight = 1.0f;
-    private Component status = Component.empty();
+    private String status = "";
+    private int statusColor = MUTED;
     private boolean syncing;
 
     public LivAddonsScreen() {
@@ -94,33 +110,30 @@ public class LivAddonsScreen extends Screen {
                 : client.player != null ? client.player.getName().getString() : "";
         nickField.setValue(nick.substring(0, Math.min(20, nick.length())));
 
-        startColorField = field("Gradient start", 7);
+        startColorField = field("#FF5555", 7);
         startColorField.setValue(data != null && data.colorStart != null ? data.colorStart : "#FF5555");
 
-        endColorField = field("Gradient end", 7);
+        endColorField = field("#55FFFF", 7);
         endColorField.setValue(data != null && data.colorEnd != null ? data.colorEnd : "#55FFFF");
 
-        melodyMessageField = field("Alert message", 100);
+        melodyMessageField = field("Message", 100);
         melodyMessageField.setValue(FeatureSettings.melodyAlertMessage());
         melodyMessageField.setResponder(FeatureSettings::setMelodyAlertMessage);
 
-        searchField = new EditBox(font, contentX, top + HEADER_H + 8, contentWidth, 16,
-                Component.literal("Search modules"));
-        searchField.setMaxLength(32);
-        searchField.setHint(Component.literal("Search modules..."));
+        searchField = field("Search modules...", 32);
+        searchField.search = true;
         searchField.setValue(query);
         searchField.setResponder(value -> {
             query = value;
             lastQuery = value;
-            scroll = 0;
+            scroll = scrollTarget = 0;
         });
-        addRenderableWidget(searchField);
 
         rebuildCommandFields();
     }
 
-    private EditBox field(String name, int maxLength) {
-        EditBox box = new EditBox(font, 0, 0, 120, 16, Component.literal(name));
+    private SmoothField field(String placeholder, int maxLength) {
+        SmoothField box = new SmoothField(placeholder);
         box.setMaxLength(maxLength);
         box.visible = false;
         addRenderableWidget(box);
@@ -128,15 +141,15 @@ public class LivAddonsScreen extends Screen {
     }
 
     private void layout() {
-        panelWidth = Math.min(600, width - 24);
-        panelHeight = Math.min(360, height - 24);
+        panelWidth = Math.min(620, width - 24);
+        panelHeight = Math.min(380, height - 24);
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        sidebarWidth = Math.max(96, Math.min(130, panelWidth / 4));
-        contentX = left + sidebarWidth + 10;
-        contentWidth = panelWidth - sidebarWidth - 20;
-        viewTop = top + HEADER_H + 34;
-        viewBottom = top + panelHeight - 10;
+        sidebarWidth = Math.max(110, Math.min(150, panelWidth / 4));
+        contentX = left + sidebarWidth + 12;
+        contentWidth = panelWidth - sidebarWidth - 24;
+        viewTop = top + HEADER_H + 40;
+        viewBottom = top + panelHeight - 12;
     }
 
     private void loadData() {
@@ -157,25 +170,21 @@ public class LivAddonsScreen extends Screen {
 
     private void rebuildCommandFields() {
         setFocused(null);
-        for (EditBox box : commandFields) removeWidget(box);
+        for (SmoothField box : commandFields) removeWidget(box);
         commandFields.clear();
         for (int i = 0; i < FeatureSettings.commandKeybinds().size(); i++) {
             final int index = i;
-            EditBox box = new EditBox(font, 0, 0, 120, 16, Component.literal("Command"));
-            box.setMaxLength(256);
-            box.setHint(Component.literal("/command"));
+            SmoothField box = field("/command", 256);
             box.setValue(FeatureSettings.commandKeybinds().get(i).command());
             box.setResponder(value -> FeatureSettings.setCommandKeybind(index,
                     FeatureSettings.commandKeybinds().get(index).keyCode(), value));
-            box.visible = false;
             commandFields.add(box);
-            addRenderableWidget(box);
         }
     }
 
     // ---------------------------------------------------------------- rows
 
-    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO }
+    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO, PREVIEW }
 
     private static final class Row {
         final Kind kind;
@@ -191,9 +200,10 @@ public class LivAddonsScreen extends Screen {
         int min;
         int max;
         String suffix = "";
-        EditBox field;
+        SmoothField field;
         int index = -1;
-        Supplier<Component> info;
+        Supplier<Component> preview;
+        int color = MUTED;
         int height = ROW_H;
         int x, y, w;
 
@@ -238,7 +248,7 @@ public class LivAddonsScreen extends Screen {
         return row;
     }
 
-    private Row fieldRow(String label, EditBox field) {
+    private Row fieldRow(String label, SmoothField field) {
         Row row = new Row(Kind.FIELD, label);
         row.field = field;
         return row;
@@ -250,10 +260,17 @@ public class LivAddonsScreen extends Screen {
         return row;
     }
 
-    private Row info(Supplier<Component> info) {
-        Row row = new Row(Kind.INFO, "");
-        row.info = info;
-        row.height = 16;
+    private Row info(String text, int color) {
+        Row row = new Row(Kind.INFO, text);
+        row.color = color;
+        row.height = 14;
+        return row;
+    }
+
+    private Row preview(Supplier<Component> preview) {
+        Row row = new Row(Kind.PREVIEW, "Preview");
+        row.preview = preview;
+        row.height = 30;
         return row;
     }
 
@@ -350,10 +367,9 @@ public class LivAddonsScreen extends Screen {
             case "Copy Chat" -> list.add(cycle("Mode", this::copyChatModeName,
                     () -> FeatureSettings.setCopyChatMode((FeatureSettings.copyChatMode() + 1) % 3)));
             case "Command Keybinds" -> {
-                list.add(info(() -> Component.literal("Click a key, then press one. Esc clears it.")
-                        .withStyle(ChatFormatting.GRAY)));
+                list.add(info("Click a key, then press one. Esc clears it.", MUTED));
                 for (int i = 0; i < commandFields.size(); i++) list.add(keybind(i));
-                list.add(button("+ Add keybind", () -> {
+                list.add(button("+  Add keybind", () -> {
                     FeatureSettings.addCommandKeybind();
                     rebuildCommandFields();
                 }));
@@ -400,11 +416,11 @@ public class LivAddonsScreen extends Screen {
                 list.add(toggle("Italic", () -> italic, () -> italic = !italic));
                 list.add(slider("Name scale", () -> Math.round(visualHeight * 100),
                         value -> visualHeight = value / 100f, 50, 200, "%"));
-                list.add(info(() -> TextGradientUtil.buildGradientText(
+                list.add(preview(() -> TextGradientUtil.buildGradientText(
                         nickField.getValue().isEmpty() ? "Preview" : nickField.getValue(),
                         startColorField.getValue(), endColorField.getValue(), bold, italic)));
-                list.add(button("Save & sync", this::save));
-                if (!status.getString().isEmpty()) list.add(info(() -> status));
+                list.add(button(syncing ? "Syncing..." : "Save & sync", this::save));
+                if (!status.isEmpty()) list.add(info(status, statusColor));
             }
             case "Click GUI" -> {
                 list.add(cycle("Color", () -> switch (colorTarget) {
@@ -433,7 +449,7 @@ public class LivAddonsScreen extends Screen {
         void set(int channel, int value);
     }
 
-    /** Rebuilds the visible rows for the current view and lays them out (also positions text fields). */
+    /** Rebuilds the rows for the current view and lays them out (also positions the text fields). */
     private void refreshRows() {
         rows.clear();
         String filter = query.trim().toLowerCase(Locale.ROOT);
@@ -442,7 +458,7 @@ public class LivAddonsScreen extends Screen {
         } else if (!filter.isEmpty()) {
             for (Row row : allModules()) {
                 if (row.label.toLowerCase(Locale.ROOT).contains(filter)) {
-                    row.note = row.category + " - " + row.note;
+                    row.note = row.category + "  ·  " + row.note;
                     rows.add(row);
                 }
             }
@@ -453,101 +469,157 @@ public class LivAddonsScreen extends Screen {
         contentHeight = 0;
         for (Row row : rows) contentHeight += row.height + ROW_GAP;
         contentHeight = Math.max(0, contentHeight - ROW_GAP);
-        int viewHeight = viewBottom - viewTop;
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, contentHeight - viewHeight)));
+        float maxScroll = Math.max(0, contentHeight - (viewBottom - viewTop));
+        scrollTarget = Math.max(0, Math.min(scrollTarget, maxScroll));
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
 
         nickField.visible = false;
         startColorField.visible = false;
         endColorField.visible = false;
         melodyMessageField.visible = false;
-        for (EditBox box : commandFields) box.visible = false;
+        for (SmoothField box : commandFields) box.visible = false;
         searchField.visible = selectedModule == null;
         searchField.setX(contentX);
-        searchField.setY(top + HEADER_H + 8);
+        searchField.setY(top + HEADER_H + 10);
         searchField.setWidth(contentWidth);
 
-        int y = viewTop - scroll;
+        int y = viewTop - Math.round(scroll);
         for (Row row : rows) {
             row.x = contentX;
             row.y = y;
             row.w = contentWidth;
             y += row.height + ROW_GAP;
             if (row.field == null) continue;
-            boolean inView = row.y >= viewTop && row.y + row.height <= viewBottom;
-            int fieldY = row.y + (row.height - 16) / 2;
+            int fieldY = row.y + (row.height - 18) / 2;
             if (row.kind == Kind.FIELD) {
-                int fieldWidth = Math.min(180, row.w - 120);
+                int fieldWidth = Math.min(200, row.w - 130);
                 row.field.setX(row.x + row.w - fieldWidth - 4);
                 row.field.setWidth(fieldWidth);
             } else {
-                row.field.setX(row.x + 76);
-                row.field.setWidth(row.w - 76 - 30);
+                row.field.setX(row.x + 80);
+                row.field.setWidth(row.w - 80 - 30);
             }
             row.field.setY(fieldY);
-            row.field.visible = inView;
+            row.field.visible = row.y >= viewTop && row.y + row.height <= viewBottom;
         }
     }
 
     // ---------------------------------------------------------------- rendering
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
+        graphics.fill(0, 0, width, height, Math.round(0x70 * openEase()) << 24);
+    }
+
+    private float openEase() {
+        if (openedAt == 0) openedAt = System.nanoTime();
+        float t = Math.min(1f, (System.nanoTime() - openedAt) / (float) OPEN_NS);
+        float rest = 1 - t;
+        return 1 - rest * rest * rest;
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        SmoothText.beginFrame();
+        scroll += (scrollTarget - scroll) * 0.35f;
+        if (Math.abs(scrollTarget - scroll) < 0.5f) scroll = scrollTarget;
         refreshRows();
+
+        float ease = openEase();
+        float scale = 0.94f + 0.06f * ease;
+        float centerX = left + panelWidth / 2f;
+        float centerY = top + panelHeight / 2f;
+        boolean animating = ease < 1f;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX, centerY + 8 * (1 - ease));
+        graphics.pose().scale(scale, scale);
+        graphics.pose().translate(-centerX, -centerY);
+        try {
+            int mx = animating ? -1 : mouseX;
+            int my = animating ? -1 : mouseY;
+            renderPanel(graphics, mx, my);
+            super.extractRenderState(graphics, mx, my, delta);
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    private void renderPanel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int accent = 0xFF000000 | FeatureSettings.guiAccent();
         int header = 0xFF000000 | FeatureSettings.guiHeader();
         int body = 0xFF000000 | FeatureSettings.guiBody();
 
-        graphics.fill(0, 0, width, height, 0x80000000);
-        graphics.fill(left + 3, top + 3, left + panelWidth + 3, top + panelHeight + 3, 0x60000000);
-        roundRect(graphics, left, top, panelWidth, panelHeight, body);
+        // shadow + panel
+        SmoothRoundedRect.draw(graphics, left - 3, top - 2, panelWidth + 6, panelHeight + 7, 10, 0x30000000);
+        SmoothRoundedRect.draw(graphics, left - 1, top, panelWidth + 2, panelHeight + 2, 8, 0x40000000);
+        SmoothRoundedRect.draw(graphics, left, top, panelWidth, panelHeight, 7, LINE);
+        SmoothRoundedRect.draw(graphics, left + 1, top + 1, panelWidth - 2, panelHeight - 2, 6, body);
 
         // header
-        roundRect(graphics, left, top, panelWidth, HEADER_H, header);
-        graphics.fill(left, top + HEADER_H - 2, left + panelWidth, top + HEADER_H, header);
-        graphics.fill(left, top + HEADER_H, left + panelWidth, top + HEADER_H + 1, LINE);
-        graphics.fill(left + 10, top + 9, left + 12, top + 19, accent);
-        graphics.text(font, Component.literal("LivAddons").withStyle(ChatFormatting.BOLD),
-                left + 17, top + 10, TEXT);
-        boolean closeHover = inside(mouseX, mouseY, left + panelWidth - 24, top + 5, 18, 18);
-        if (closeHover) roundRect(graphics, left + panelWidth - 24, top + 5, 18, 18, ROW_HOVER);
-        graphics.centeredText(font, Component.literal("×"), left + panelWidth - 15, top + 10,
-                closeHover ? TEXT : MUTED);
+        SmoothRoundedRect.draw(graphics, left + 1, top + 1, panelWidth - 2, HEADER_H, 6, header);
+        graphics.fill(left + 1, top + HEADER_H - 6, left + panelWidth - 1, top + HEADER_H, header);
+        graphics.fill(left + 1, top + HEADER_H, left + panelWidth - 1, top + HEADER_H + 1, LINE);
+        SmoothRoundedRect.draw(graphics, left + 12, top + 9, 18, 18, 5, accent);
+        SmoothText.drawCentered(graphics, "L", left + 21, SmoothText.centerY(top + 9, 18, 10f), 10f, KNOB, true);
+        SmoothText.draw(graphics, "LivAddons", left + 38, SmoothText.centerY(top + 1, HEADER_H, TITLE),
+                TITLE, TEXT, true);
+        int titleWidth = SmoothText.width("LivAddons", TITLE, true);
+        SmoothText.draw(graphics, "v" + modVersion(), left + 44 + titleWidth,
+                SmoothText.centerY(top + 1, HEADER_H, SMALL) + 1, SMALL, DIM);
+
+        int closeX = left + panelWidth - 30;
+        int closeY = top + 8;
+        boolean closeHover = inside(mouseX, mouseY, closeX, closeY, 20, 20);
+        float closeAnim = animate("close", closeHover);
+        if (closeAnim > 0.01f) SmoothRoundedRect.draw(graphics, closeX, closeY, 20, 20, 6,
+                withAlpha(0xFF5A2932, closeAnim));
+        drawCross(graphics, closeX + 10, closeY + 10, 3, mix(MUTED, TEXT, closeAnim));
 
         // sidebar
         graphics.fill(left + sidebarWidth, top + HEADER_H + 1, left + sidebarWidth + 1,
                 top + panelHeight - 1, LINE);
-        text(graphics, "Categories", left + 12, top + HEADER_H + 11, DIM);
+        SmoothText.draw(graphics, "CATEGORIES", left + 16, top + HEADER_H + 14, 6.5f, DIM, true);
         List<Row> modules = allModules();
         for (int i = 0; i < CATEGORIES.length; i++) {
             String name = CATEGORIES[i];
-            int tx = left + 6;
+            int tx = left + 8;
             int ty = tabY(i);
-            int tw = sidebarWidth - 12;
-            boolean selected = name.equals(category) && selectedModule == null && query.isBlank()
-                    || selectedModule != null && name.equals(category);
+            int tw = sidebarWidth - 16;
+            boolean selected = name.equals(category) && (selectedModule != null || query.isBlank());
             boolean hover = inside(mouseX, mouseY, tx, ty, tw, TAB_H);
-            if (selected || hover) roundRect(graphics, tx, ty, tw, TAB_H, ROW_HOVER);
-            if (selected) graphics.fill(tx, ty + 4, tx + 2, ty + TAB_H - 4, accent);
-            text(graphics, name, tx + 9, ty + 6, selected || hover ? TEXT : MUTED);
-            int count = (int) modules.stream().filter(row -> row.category.equals(name)).count();
-            String countText = Integer.toString(count);
-            text(graphics, countText, tx + tw - 6 - font.width(countText), ty + 6, DIM);
+            float anim = animate("tab:" + name, selected || hover);
+            if (anim > 0.01f) SmoothRoundedRect.draw(graphics, tx, ty, tw, TAB_H, 6, withAlpha(ROW_HOVER, anim));
+            if (selected) SmoothRoundedRect.draw(graphics, tx + 1, ty + 6, 3, TAB_H - 12, 1, accent);
+            drawCategoryIcon(graphics, name, tx + 10, ty + TAB_H / 2, selected ? accent : mix(DIM, MUTED, anim));
+            SmoothText.draw(graphics, name, tx + 22, SmoothText.centerY(ty, TAB_H, LABEL), LABEL,
+                    mix(MUTED, TEXT, anim));
+            long enabled = modules.stream().filter(row -> row.category.equals(name) && row.on != null
+                    && row.on.getAsBoolean()).count();
+            long total = modules.stream().filter(row -> row.category.equals(name)).count();
+            String count = enabled + "/" + total;
+            SmoothText.draw(graphics, count, tx + tw - 8 - SmoothText.width(count, SMALL),
+                    SmoothText.centerY(ty, TAB_H, SMALL), SMALL, DIM);
         }
+        SmoothText.draw(graphics, "Right click a module for settings", left + 16,
+                top + panelHeight - 18, 6.5f, DIM);
 
         // content top bar
-        int barY = top + HEADER_H + 8;
+        int barY = top + HEADER_H + 10;
         if (selectedModule != null) {
-            String back = "< " + category;
-            int backWidth = font.width(back) + 14;
-            boolean backHover = inside(mouseX, mouseY, contentX, barY, backWidth, 18);
-            roundRect(graphics, contentX, barY, backWidth, 18, backHover ? BUTTON_HOVER : BUTTON);
-            text(graphics, back, contentX + 7, barY + 5, backHover ? TEXT : MUTED);
-            graphics.text(font, Component.literal(selectedModule).withStyle(ChatFormatting.BOLD),
-                    contentX + backWidth + 10, barY + 5, TEXT);
+            String back = category;
+            int backWidth = SmoothText.width(back, LABEL) + 26;
+            boolean backHover = inside(mouseX, mouseY, contentX, barY, backWidth, 20);
+            SmoothRoundedRect.draw(graphics, contentX, barY, backWidth, 20, 6, backHover ? CONTROL_HOVER : CONTROL);
+            drawChevron(graphics, contentX + 10, barY + 10, false, backHover ? TEXT : MUTED);
+            SmoothText.draw(graphics, back, contentX + 17, SmoothText.centerY(barY, 20, LABEL), LABEL,
+                    backHover ? TEXT : MUTED);
+            SmoothText.draw(graphics, selectedModule, contentX + backWidth + 12,
+                    SmoothText.centerY(barY, 20, 10f), 10f, TEXT, true);
         }
 
         // rows
-        graphics.enableScissor(contentX - 1, viewTop, contentX + contentWidth + 1, viewBottom);
+        graphics.enableScissor(contentX - 2, viewTop - 1, contentX + contentWidth + 2, viewBottom);
         for (Row row : rows) {
             if (row.y + row.height <= viewTop || row.y >= viewBottom) continue;
             renderRow(graphics, row, mouseX, mouseY, accent);
@@ -555,92 +627,119 @@ public class LivAddonsScreen extends Screen {
         graphics.disableScissor();
 
         if (rows.isEmpty()) {
-            graphics.centeredText(font, Component.literal(query.isBlank() ? "No modules" : "No matching modules"),
-                    contentX + contentWidth / 2, viewTop + 30, DIM);
+            SmoothText.drawCentered(graphics, query.isBlank() ? "No modules" : "No matching modules",
+                    contentX + contentWidth / 2, viewTop + 40, LABEL, DIM, false);
         }
 
         int viewHeight = viewBottom - viewTop;
         if (contentHeight > viewHeight) {
-            int barHeight = Math.max(20, viewHeight * viewHeight / contentHeight);
-            int barTop = viewTop + (viewHeight - barHeight) * scroll / (contentHeight - viewHeight);
-            int barX = left + panelWidth - 6;
-            graphics.fill(barX, barTop, barX + 2, barTop + barHeight, OFF);
+            int barHeight = Math.max(24, viewHeight * viewHeight / contentHeight);
+            int barTop = viewTop + Math.round((viewHeight - barHeight) * scroll / (contentHeight - viewHeight));
+            SmoothRoundedRect.draw(graphics, left + panelWidth - 8, barTop, 3, barHeight, 1, OFF);
         }
-
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     private void renderRow(GuiGraphicsExtractor graphics, Row row, int mouseX, int mouseY, int accent) {
         boolean hover = mouseY >= viewTop && mouseY < viewBottom
                 && inside(mouseX, mouseY, row.x, row.y, row.w, row.height);
-        int textY = row.y + (row.height - 8) / 2;
+        String key = (selectedModule == null ? "list:" : selectedModule + ":") + row.label + row.index;
+        float hoverAnim = animate("hover:" + key, hover);
+        int textY = SmoothText.centerY(row.y, row.height, LABEL);
 
-        if (row.kind == Kind.INFO) {
-            graphics.centeredText(font, row.info.get(), row.x + row.w / 2, textY, TEXT);
-            return;
-        }
-        if (row.kind == Kind.BUTTON) {
-            roundRect(graphics, row.x, row.y, row.w, row.height, hover ? BUTTON_HOVER : BUTTON);
-            String label = syncing && row.label.equals("Save & sync") ? "Syncing..." : row.label;
-            graphics.centeredText(font, Component.literal(label), row.x + row.w / 2, textY,
-                    hover ? TEXT : MUTED);
-            return;
+        switch (row.kind) {
+            case INFO -> {
+                SmoothText.drawCentered(graphics, row.label, row.x + row.w / 2,
+                        SmoothText.centerY(row.y, row.height, SMALL), SMALL, row.color, false);
+                return;
+            }
+            case PREVIEW -> {
+                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, 6, 0xFF111217);
+                graphics.centeredText(font, row.preview.get(), row.x + row.w / 2,
+                        row.y + (row.height - 8) / 2, 0xFFFFFFFF);
+                return;
+            }
+            case BUTTON -> {
+                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, 6,
+                        mix(CONTROL, CONTROL_HOVER, hoverAnim));
+                SmoothText.drawCentered(graphics, row.label, row.x + row.w / 2, textY, LABEL,
+                        mix(MUTED, TEXT, hoverAnim), false);
+                return;
+            }
+            default -> SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, 6,
+                    mix(ROW, ROW_HOVER, hoverAnim));
         }
 
-        roundRect(graphics, row.x, row.y, row.w, row.height, hover ? ROW_HOVER : ROW);
         switch (row.kind) {
             case MODULE -> {
                 boolean on = row.on != null && row.on.getAsBoolean();
-                graphics.fill(row.x, row.y + 3, row.x + 2, row.y + row.height - 3,
-                        row.on == null ? LINE : on ? accent : OFF);
-                int rightSpace = (row.hasSettings ? 18 : 0) + (row.on != null ? 30 : 0) + 10;
-                text(graphics, fit(row.label, row.w - rightSpace - 12), row.x + 10, row.y + 6,
-                        row.on == null || on ? TEXT : MUTED);
-                text(graphics, fit(row.note, row.w - rightSpace - 12), row.x + 10, row.y + 17, DIM);
-                int switchX = row.x + row.w - (row.hasSettings ? 44 : 28);
-                if (row.on != null) drawSwitch(graphics, switchX, row.y + (row.height - 10) / 2, on, accent);
+                float onAnim = animate("on:" + key, on);
+                if (row.on != null) SmoothRoundedRect.draw(graphics, row.x, row.y + 8, 2, row.height - 16, 1,
+                        mix(OFF, accent, onAnim));
+                int rightSpace = (row.hasSettings ? 22 : 0) + (row.on != null ? 34 : 0) + 12;
+                int titleY = row.y + 8;
+                SmoothText.draw(graphics, SmoothText.fit(row.label, LABEL, row.w - rightSpace - 14),
+                        row.x + 12, titleY, LABEL, row.on == null ? TEXT : mix(MUTED, TEXT, onAnim));
+                SmoothText.draw(graphics, SmoothText.fit(row.note, SMALL, row.w - rightSpace - 14),
+                        row.x + 12, titleY + 12, SMALL, DIM);
+                int switchX = row.x + row.w - (row.hasSettings ? 54 : 34);
+                if (row.on != null) drawSwitch(graphics, switchX, row.y + (row.height - 12) / 2, onAnim, accent);
                 if (row.hasSettings) {
-                    boolean arrowHover = hover && mouseX >= row.x + row.w - 20;
-                    text(graphics, ">", row.x + row.w - 13, textY, arrowHover ? TEXT : DIM);
+                    boolean arrowHover = hover && mouseX >= row.x + row.w - 24;
+                    if (arrowHover) SmoothRoundedRect.draw(graphics, row.x + row.w - 24, row.y + 7, 18,
+                            row.height - 14, 5, CONTROL_HOVER);
+                    drawChevron(graphics, row.x + row.w - 15, row.y + row.height / 2, true,
+                            arrowHover ? TEXT : MUTED);
                 }
             }
             case TOGGLE -> {
-                boolean on = row.on.getAsBoolean();
-                text(graphics, row.label, row.x + 10, textY, on ? TEXT : MUTED);
-                drawSwitch(graphics, row.x + row.w - 28, row.y + (row.height - 10) / 2, on, accent);
+                float onAnim = animate("on:" + key, row.on.getAsBoolean());
+                SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, mix(MUTED, TEXT, onAnim));
+                drawSwitch(graphics, row.x + row.w - 34, row.y + (row.height - 12) / 2, onAnim, accent);
             }
             case CYCLE -> {
-                text(graphics, row.label, row.x + 10, textY, TEXT);
-                String value = row.value.get() + "  >";
-                text(graphics, value, row.x + row.w - 10 - font.width(value), textY, accent);
+                SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
+                String value = row.value.get();
+                int valueWidth = SmoothText.width(value, LABEL) + 26;
+                int pillX = row.x + row.w - valueWidth - 6;
+                SmoothRoundedRect.draw(graphics, pillX, row.y + 5, valueWidth, row.height - 10, 5,
+                        mix(CONTROL, CONTROL_HOVER, hoverAnim));
+                SmoothText.draw(graphics, value, pillX + 9, textY, LABEL, accent);
+                drawChevron(graphics, pillX + valueWidth - 10, row.y + row.height / 2, true, MUTED);
             }
             case SLIDER -> {
-                text(graphics, row.label, row.x + 10, textY, TEXT);
+                SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
                 int trackWidth = sliderTrackWidth(row);
                 int trackX = sliderTrackX(row);
-                int trackY = row.y + row.height / 2 - 1;
+                int trackY = row.y + row.height / 2 - 2;
                 int value = Math.max(row.min, Math.min(row.max, row.current.getAsInt()));
-                int filled = Math.round(trackWidth * (value - row.min) / (float) (row.max - row.min));
-                graphics.fill(trackX, trackY, trackX + trackWidth, trackY + 3, OFF);
-                graphics.fill(trackX, trackY, trackX + filled, trackY + 3, accent);
-                int knob = trackX + Math.max(0, Math.min(trackWidth - 6, filled - 3));
-                roundRect(graphics, knob, trackY - 3, 6, 9, 0xFFF2F2F4);
-                text(graphics, value + row.suffix, trackX + trackWidth + 8, textY, TEXT);
+                float progress = (value - row.min) / (float) (row.max - row.min);
+                float shown = animateTo("slider:" + key, progress);
+                int filled = Math.round(trackWidth * shown);
+                SmoothRoundedRect.draw(graphics, trackX, trackY, trackWidth, 4, 2, OFF);
+                if (filled > 0) SmoothRoundedRect.draw(graphics, trackX, trackY, Math.max(4, filled), 4, 2, accent);
+                int knobX = trackX + filled - 5;
+                SmoothRoundedRect.draw(graphics, knobX, trackY - 3, 10, 10, 5, KNOB);
+                String valueText = value + row.suffix;
+                SmoothText.draw(graphics, valueText, row.x + row.w - 12 - SmoothText.width(valueText, LABEL),
+                        textY, LABEL, MUTED);
             }
-            case FIELD -> text(graphics, row.label, row.x + 10, textY, TEXT);
+            case FIELD -> SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
             case KEYBIND -> {
                 boolean capturing = capturingCommandKey == row.index;
                 int keyCode = FeatureSettings.commandKeybinds().get(row.index).keyCode();
-                boolean keyHover = inside(mouseX, mouseY, row.x + 6, row.y + 3, 64, row.height - 6);
-                roundRect(graphics, row.x + 6, row.y + 3, 64, row.height - 6, keyHover ? BUTTON_HOVER : BUTTON);
-                graphics.centeredText(font, Component.literal(capturing ? "..." : keyName(keyCode)),
-                        row.x + 38, textY, capturing || keyCode >= 0 ? accent : MUTED);
+                int keyX = row.x + 6;
+                int keyY = row.y + (row.height - 18) / 2;
+                boolean keyHover = inside(mouseX, mouseY, keyX, keyY, 68, 18);
+                SmoothRoundedRect.draw(graphics, keyX, keyY, 68, 18, 5,
+                        capturing ? withAlpha(accent, 0.25f) : keyHover ? CONTROL_HOVER : CONTROL);
+                String keyLabel = capturing ? "Press a key" : keyName(keyCode);
+                SmoothText.drawCentered(graphics, SmoothText.fit(keyLabel, SMALL, 62), keyX + 34,
+                        SmoothText.centerY(keyY, 18, SMALL), SMALL,
+                        capturing || keyCode >= 0 ? accent : MUTED, false);
                 int removeX = row.x + row.w - 24;
-                boolean removeHover = inside(mouseX, mouseY, removeX, row.y + 3, 18, row.height - 6);
-                roundRect(graphics, removeX, row.y + 3, 18, row.height - 6,
-                        removeHover ? 0xFF5A2932 : 0xFF302027);
-                graphics.centeredText(font, Component.literal("×"), removeX + 9, textY,
-                        removeHover ? TEXT : 0xFFE29AA8);
+                boolean removeHover = inside(mouseX, mouseY, removeX, keyY, 18, 18);
+                SmoothRoundedRect.draw(graphics, removeX, keyY, 18, 18, 5, removeHover ? 0xFF5A2932 : 0xFF2A1F25);
+                drawCross(graphics, removeX + 9, keyY + 9, 3, removeHover ? TEXT : DANGER);
             }
             default -> {
             }
@@ -648,44 +747,103 @@ public class LivAddonsScreen extends Screen {
     }
 
     private int sliderTrackWidth(Row row) {
-        return Math.max(60, Math.min(130, row.w / 3));
+        return Math.max(70, Math.min(150, row.w / 3));
     }
 
     private int sliderTrackX(Row row) {
-        return row.x + row.w - sliderTrackWidth(row) - 46;
+        return row.x + row.w - sliderTrackWidth(row) - 50;
     }
 
     private int tabY(int index) {
-        return top + HEADER_H + 26 + index * TAB_STEP;
+        return top + HEADER_H + 28 + index * TAB_STEP;
     }
 
-    private void drawSwitch(GuiGraphicsExtractor graphics, int x, int y, boolean on, int accent) {
-        roundRect(graphics, x, y, 18, 10, on ? accent : OFF);
-        int knobX = on ? x + 10 : x + 2;
-        graphics.fill(knobX, y + 2, knobX + 6, y + 8, 0xFFF2F2F4);
+    private void drawSwitch(GuiGraphicsExtractor graphics, int x, int y, float on, int accent) {
+        SmoothRoundedRect.draw(graphics, x, y, 22, 12, 6, mix(OFF, accent, on));
+        int knobX = x + 2 + Math.round(10 * on);
+        SmoothRoundedRect.draw(graphics, knobX, y + 2, 8, 8, 4, KNOB);
     }
 
-    private static void roundRect(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
-        graphics.fill(x + 1, y, x + w - 1, y + h, color);
-        graphics.fill(x, y + 1, x + 1, y + h - 1, color);
-        graphics.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+    /** Small chevron made of 1px steps; right = '>' else '<'. */
+    private void drawChevron(GuiGraphicsExtractor graphics, int cx, int cy, boolean right, int color) {
+        for (int i = 0; i < 4; i++) {
+            int dx = right ? i - 2 : 2 - i - 1;
+            graphics.fill(cx + dx, cy - 4 + i, cx + dx + 2, cy - 3 + i, color);
+            graphics.fill(cx + dx, cy + 3 - i, cx + dx + 2, cy + 4 - i, color);
+        }
     }
 
-    private void text(GuiGraphicsExtractor graphics, String value, int x, int y, int color) {
-        graphics.text(font, Component.literal(value), x, y, color);
+    private void drawCross(GuiGraphicsExtractor graphics, int cx, int cy, int r, int color) {
+        for (int i = -r; i <= r; i++) {
+            graphics.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, color);
+            graphics.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, color);
+        }
     }
 
-    private String fit(String value, int maxWidth) {
-        if (font.width(value) <= maxWidth) return value;
-        String cut = value;
-        while (!cut.isEmpty() && font.width(cut + "...") > maxWidth) cut = cut.substring(0, cut.length() - 1);
-        return cut + "...";
+    /** Simple geometric icon per category. */
+    private void drawCategoryIcon(GuiGraphicsExtractor graphics, String name, int x, int cy, int color) {
+        switch (name) {
+            case "General" -> {
+                SmoothRoundedRect.draw(graphics, x - 4, cy - 4, 8, 8, 4, color);
+                SmoothRoundedRect.draw(graphics, x - 2, cy - 2, 4, 4, 2, 0xFF000000 | FeatureSettings.guiBody());
+            }
+            case "Dungeons" -> {
+                graphics.fill(x - 4, cy - 1, x + 4, cy + 4, color);
+                graphics.fill(x - 4, cy - 4, x - 2, cy - 1, color);
+                graphics.fill(x - 1, cy - 4, x + 1, cy - 1, color);
+                graphics.fill(x + 2, cy - 4, x + 4, cy - 1, color);
+            }
+            case "Floor 7" -> {
+                for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+                    graphics.fill(x - 4 + i * 3, cy - 4 + j * 3, x - 2 + i * 3, cy - 2 + j * 3, color);
+            }
+            case "Render" -> {
+                SmoothRoundedRect.draw(graphics, x - 5, cy - 3, 10, 6, 3, color);
+                SmoothRoundedRect.draw(graphics, x - 2, cy - 2, 4, 4, 2, 0xFF000000 | FeatureSettings.guiBody());
+            }
+            default -> {
+                SmoothRoundedRect.draw(graphics, x - 5, cy - 1, 2, 2, 1, color);
+                SmoothRoundedRect.draw(graphics, x - 1, cy - 1, 2, 2, 1, color);
+                SmoothRoundedRect.draw(graphics, x + 3, cy - 1, 2, 2, 1, color);
+            }
+        }
+    }
+
+    private float animate(String key, boolean target) {
+        return animateTo(key, target ? 1f : 0f);
+    }
+
+    private float animateTo(String key, float target) {
+        float current = animations.getOrDefault(key, target);
+        current += (target - current) * 0.3f;
+        if (Math.abs(target - current) < 0.01f) current = target;
+        animations.put(key, current);
+        return current;
+    }
+
+    private static int mix(int from, int to, float amount) {
+        amount = Math.max(0f, Math.min(1f, amount));
+        int a = Math.round(((from >>> 24) & 255) + (((to >>> 24) & 255) - ((from >>> 24) & 255)) * amount);
+        int r = Math.round(((from >> 16) & 255) + (((to >> 16) & 255) - ((from >> 16) & 255)) * amount);
+        int g = Math.round(((from >> 8) & 255) + (((to >> 8) & 255) - ((from >> 8) & 255)) * amount);
+        int b = Math.round((from & 255) + ((to & 255) - (from & 255)) * amount);
+        return a << 24 | r << 16 | g << 8 | b;
+    }
+
+    private static int withAlpha(int color, float alpha) {
+        return Math.round(((color >>> 24) & 255) * Math.max(0f, Math.min(1f, alpha))) << 24 | (color & 0xFFFFFF);
+    }
+
+    private static String modVersion() {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("livaddons")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("");
     }
 
     // ---------------------------------------------------------------- input
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean consumed) {
+        if (openEase() < 1f) return true;
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
@@ -695,25 +853,25 @@ public class LivAddonsScreen extends Screen {
         if (fieldUnderMouse(mouseX, mouseY)) return super.mouseClicked(event, consumed);
         setFocused(null);
 
-        if (inside(mouseX, mouseY, left + panelWidth - 24, top + 5, 18, 18)) {
+        if (inside(mouseX, mouseY, left + panelWidth - 30, top + 8, 20, 20)) {
             onClose();
             return true;
         }
 
         for (int i = 0; i < CATEGORIES.length; i++) {
-            if (inside(mouseX, mouseY, left + 6, tabY(i), sidebarWidth - 12, TAB_H)) {
+            if (inside(mouseX, mouseY, left + 8, tabY(i), sidebarWidth - 16, TAB_H)) {
                 category = CATEGORIES[i];
                 lastCategory = category;
                 selectedModule = null;
-                scroll = 0;
+                scroll = scrollTarget = 0;
                 searchField.setValue("");
                 return true;
             }
         }
 
         if (selectedModule != null) {
-            int backWidth = font.width("< " + category) + 14;
-            if (inside(mouseX, mouseY, contentX, top + HEADER_H + 8, backWidth, 18)) {
+            int backWidth = SmoothText.width(category, LABEL) + 26;
+            if (inside(mouseX, mouseY, contentX, top + HEADER_H + 10, backWidth, 20)) {
                 closeSettings();
                 return true;
             }
@@ -736,7 +894,7 @@ public class LivAddonsScreen extends Screen {
                 if (button == 1 && row.hasSettings) {
                     openSettings(row);
                 } else if (button == 0) {
-                    boolean arrow = row.hasSettings && mouseX >= row.x + row.w - 20;
+                    boolean arrow = row.hasSettings && mouseX >= row.x + row.w - 24;
                     if (row.action != null && !arrow) row.action.run();
                     else if (row.hasSettings) openSettings(row);
                     else if (row.label.equals("GUI Positions"))
@@ -754,7 +912,7 @@ public class LivAddonsScreen extends Screen {
             }
             case KEYBIND -> {
                 if (button != 0) return;
-                if (mouseX >= row.x + 6 && mouseX <= row.x + 70) {
+                if (mouseX >= row.x + 6 && mouseX <= row.x + 74) {
                     capturingCommandKey = row.index;
                 } else if (mouseX >= row.x + row.w - 24) {
                     FeatureSettings.removeCommandKeybind(row.index);
@@ -772,25 +930,25 @@ public class LivAddonsScreen extends Screen {
             lastCategory = category;
         }
         selectedModule = row.label;
-        scroll = 0;
+        scroll = scrollTarget = 0;
         capturingCommandKey = -1;
     }
 
     private void closeSettings() {
         setFocused(null);
         selectedModule = null;
-        scroll = 0;
+        scroll = scrollTarget = 0;
         capturingCommandKey = -1;
     }
 
     private boolean fieldUnderMouse(double mouseX, double mouseY) {
-        List<EditBox> boxes = new ArrayList<>(commandFields);
+        List<SmoothField> boxes = new ArrayList<>(commandFields);
         boxes.add(nickField);
         boxes.add(startColorField);
         boxes.add(endColorField);
         boxes.add(melodyMessageField);
         boxes.add(searchField);
-        for (EditBox box : boxes) {
+        for (SmoothField box : boxes) {
             if (box.visible && inside(mouseX, mouseY, box.getX(), box.getY(), box.getWidth(), box.getHeight()))
                 return true;
         }
@@ -821,8 +979,8 @@ public class LivAddonsScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (inside(mouseX, mouseY, contentX, viewTop, contentWidth + 10, viewBottom - viewTop)) {
-            scroll -= (int) Math.round(scrollY * 20);
+        if (inside(mouseX, mouseY, contentX, viewTop, contentWidth + 12, viewBottom - viewTop)) {
+            scrollTarget -= (float) (scrollY * 28);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -849,6 +1007,98 @@ public class LivAddonsScreen extends Screen {
         return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
+    // ---------------------------------------------------------------- text field
+
+    /** EditBox drawn with the Inter font and a rounded background. */
+    private final class SmoothField extends EditBox {
+        private static final int PAD = 7;
+        private final String placeholder;
+        private boolean search;
+        private int selection;
+        private int textScroll;
+
+        SmoothField(String placeholder) {
+            super(LivAddonsScreen.this.font, 0, 0, 120, 18, Component.literal(placeholder));
+            this.placeholder = placeholder;
+        }
+
+        @Override
+        public void setHighlightPos(int position) {
+            super.setHighlightPos(position);
+            selection = Math.max(0, Math.min(position, getValue().length()));
+        }
+
+        private int clickedPosition(double mouseX) {
+            String value = getValue();
+            double target = mouseX - textX() + textScroll;
+            for (int i = 0; i < value.length(); ) {
+                int next = value.offsetByCodePoints(i, 1);
+                if (target < (SmoothText.width(value.substring(0, i), LABEL)
+                        + SmoothText.width(value.substring(0, next), LABEL)) / 2.0) return i;
+                i = next;
+            }
+            return value.length();
+        }
+
+        private int textX() {
+            return getX() + PAD + (search ? 14 : 0);
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            if (doubleClick) {
+                moveCursorToStart(false);
+                moveCursorToEnd(true);
+            } else {
+                moveCursorTo(clickedPosition(event.x()), (event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0);
+            }
+        }
+
+        @Override
+        protected void onDrag(MouseButtonEvent event, double dx, double dy) {
+            moveCursorTo(clickedPosition(event.x()), true);
+        }
+
+        @Override
+        public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            if (!isVisible()) return;
+            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+            int accent = 0xFF000000 | FeatureSettings.guiAccent();
+            boolean hover = inside(mouseX, mouseY, x, y, w, h);
+            int border = isFocused() ? withAlpha(accent, 0.8f) : hover ? 0xFF33343F : 0xFF2A2B34;
+            SmoothRoundedRect.outlined(g, x, y, w, h, 6, border, 0xFF111217);
+            if (search) drawSearchIcon(g, x + PAD + 4, y + h / 2, isFocused() ? TEXT : DIM);
+
+            String value = getValue();
+            int tx = textX();
+            int available = x + w - PAD - tx;
+            int cursor = SmoothText.width(value.substring(0, Math.min(getCursorPosition(), value.length())), LABEL);
+            int selected = SmoothText.width(value.substring(0, Math.min(selection, value.length())), LABEL);
+            textScroll = Math.max(0, Math.min(textScroll, SmoothText.width(value, LABEL) - available + 2));
+            if (cursor - textScroll > available - 2) textScroll = cursor - available + 2;
+            if (cursor < textScroll) textScroll = cursor;
+
+            int textY = SmoothText.centerY(y, h, LABEL);
+            g.enableScissor(tx - 1, y + 1, x + w - PAD + 1, y + h - 1);
+            if (isFocused() && cursor != selected) {
+                g.fill(tx + Math.min(cursor, selected) - textScroll, textY - 2,
+                        tx + Math.max(cursor, selected) - textScroll, textY + 9, withAlpha(accent, 0.35f));
+            }
+            if (value.isEmpty() && !isFocused()) SmoothText.draw(g, placeholder, tx, textY, LABEL, DIM);
+            else SmoothText.draw(g, value, tx - textScroll, textY, LABEL, TEXT);
+            if (isFocused() && (System.currentTimeMillis() / 500) % 2 == 0) {
+                g.fill(tx + cursor - textScroll, textY - 2, tx + cursor - textScroll + 1, textY + 9, TEXT);
+            }
+            g.disableScissor();
+        }
+
+        private void drawSearchIcon(GuiGraphicsExtractor g, int cx, int cy, int color) {
+            SmoothRoundedRect.outlined(g, cx - 4, cy - 4, 7, 7, 3, color, 0xFF111217);
+            g.fill(cx + 2, cy + 2, cx + 3, cy + 3, color);
+            g.fill(cx + 3, cy + 3, cx + 4, cy + 4, color);
+        }
+    }
+
     // ---------------------------------------------------------------- actions & helpers
 
     private void save() {
@@ -863,21 +1113,23 @@ public class LivAddonsScreen extends Screen {
                 visualHeight, activeCosmetics
         );
 
-        status = Component.literal("Syncing...").withStyle(ChatFormatting.YELLOW);
+        status = "Syncing...";
+        statusColor = 0xFFE8C46A;
         syncing = true;
         ApiClient.syncProfile(data).thenAccept(result -> client.execute(() -> {
             syncing = false;
+            status = result.message();
             if (result.success()) {
                 PlayerDataManager.getInstance().updateCache(data);
-                status = Component.literal(result.message()).withStyle(ChatFormatting.GREEN);
+                statusColor = 0xFF7FD8A6;
             } else {
-                status = Component.literal(result.message()).withStyle(ChatFormatting.RED);
+                statusColor = 0xFFFF7777;
             }
         })).exceptionally(error -> {
             client.execute(() -> {
                 syncing = false;
-                status = Component.literal("Sync exception: " + error.getMessage())
-                        .withStyle(ChatFormatting.RED);
+                status = "Sync exception: " + error.getMessage();
+                statusColor = 0xFFFF7777;
             });
             return null;
         });
