@@ -79,8 +79,14 @@ public class LivAddonsScreen extends Screen {
     private final List<String> activeCosmetics = new ArrayList<>();
     private final List<SmoothField> commandFields = new ArrayList<>();
     private SmoothField nickField;
-    private SmoothField startColorField;
-    private SmoothField endColorField;
+    private String startColor = "#FF5555";
+    private String endColor = "#55FFFF";
+    /** Which gradient color picker is expanded ("start", "end") or null. */
+    private String openPicker;
+    private float pickerHue, pickerSat, pickerVal;
+    /** 0 = not dragging, 1 = saturation/brightness square, 2 = hue bar. */
+    private int pickerDrag;
+    private Row pickerDragRow;
     private SmoothField melodyMessageField;
     private SmoothField searchField;
     private Row draggedRow;
@@ -115,11 +121,8 @@ public class LivAddonsScreen extends Screen {
                 : client.player != null ? client.player.getName().getString() : "";
         nickField.setValue(nick.substring(0, Math.min(20, nick.length())));
 
-        startColorField = field("#FF5555", 7);
-        startColorField.setValue(data != null && data.colorStart != null ? data.colorStart : "#FF5555");
-
-        endColorField = field("#55FFFF", 7);
-        endColorField.setValue(data != null && data.colorEnd != null ? data.colorEnd : "#55FFFF");
+        if (data != null && data.colorStart != null) startColor = data.colorStart;
+        if (data != null && data.colorEnd != null) endColor = data.colorEnd;
 
         melodyMessageField = field("Message", 100);
         melodyMessageField.setValue(FeatureSettings.melodyAlertMessage());
@@ -189,7 +192,7 @@ public class LivAddonsScreen extends Screen {
 
     // ---------------------------------------------------------------- rows
 
-    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO, PREVIEW }
+    private enum Kind { MODULE, TOGGLE, CYCLE, SLIDER, FIELD, BUTTON, KEYBIND, INFO, PREVIEW, COLOR, PICKER }
 
     private static final class Row {
         final Kind kind;
@@ -208,6 +211,9 @@ public class LivAddonsScreen extends Screen {
         SmoothField field;
         int index = -1;
         Supplier<Component> preview;
+        String pickerId;
+        Supplier<String> hex;
+        java.util.function.Consumer<String> hexSetter;
         int color = MUTED;
         int height = ROW_H;
         int x, y, w;
@@ -415,15 +421,15 @@ public class LivAddonsScreen extends Screen {
                             !FeatureSettings.terminalsGuiClearBackground())));
             case "Cosmetics" -> {
                 list.add(fieldRow("Nickname", nickField));
-                list.add(fieldRow("Gradient start", startColorField));
-                list.add(fieldRow("Gradient end", endColorField));
+                addColorPicker(list, "Gradient start", "start", () -> startColor, value -> startColor = value);
+                addColorPicker(list, "Gradient end", "end", () -> endColor, value -> endColor = value);
                 list.add(toggle("Bold", () -> bold, () -> bold = !bold));
                 list.add(toggle("Italic", () -> italic, () -> italic = !italic));
                 list.add(slider("Name scale", () -> Math.round(visualHeight * 100),
                         value -> visualHeight = value / 100f, 50, 200, "%"));
                 list.add(preview(() -> TextGradientUtil.buildGradientText(
                         nickField.getValue().isEmpty() ? "Preview" : nickField.getValue(),
-                        startColorField.getValue(), endColorField.getValue(), bold, italic)));
+                        startColor, endColor, bold, italic)));
                 list.add(button(syncing ? "Syncing..." : "Save & sync", this::save));
                 if (!status.isEmpty()) list.add(info(status, statusColor));
             }
@@ -441,6 +447,24 @@ public class LivAddonsScreen extends Screen {
             }
         }
         return list;
+    }
+
+    /** A row with a color swatch; clicking it expands an HSV picker row right below. */
+    private void addColorPicker(List<Row> list, String label, String id, Supplier<String> getter,
+                                java.util.function.Consumer<String> setter) {
+        Row row = new Row(Kind.COLOR, label);
+        row.pickerId = id;
+        row.hex = getter;
+        row.hexSetter = setter;
+        list.add(row);
+        if (id.equals(openPicker)) {
+            Row picker = new Row(Kind.PICKER, label + " picker");
+            picker.pickerId = id;
+            picker.hex = getter;
+            picker.hexSetter = setter;
+            picker.height = 104;
+            list.add(picker);
+        }
     }
 
     private void addColorSliders(List<Row> list, IntSupplier color, ChannelSetter setter) {
@@ -479,8 +503,6 @@ public class LivAddonsScreen extends Screen {
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
         nickField.visible = false;
-        startColorField.visible = false;
-        endColorField.visible = false;
         melodyMessageField.visible = false;
         for (SmoothField box : commandFields) box.visible = false;
         searchField.visible = selectedModule == null;
@@ -728,6 +750,19 @@ public class LivAddonsScreen extends Screen {
                         textY, LABEL, MUTED);
             }
             case FIELD -> SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
+            case COLOR -> {
+                SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
+                int color = parseHex(row.hex.get());
+                int swatchX = row.x + row.w - 30;
+                int swatchY = row.y + (row.height - 14) / 2;
+                boolean open = row.pickerId.equals(openPicker);
+                SmoothRoundedRect.outlined(graphics, swatchX, swatchY, 24, 14, RADIUS,
+                        open || hover ? 0xFF8A8A8A : 0xFF3A3A3A, color);
+                String hex = FeatureSettings.colorHex(color);
+                SmoothText.draw(graphics, hex, swatchX - 8 - SmoothText.width(hex, SMALL),
+                        SmoothText.centerY(row.y, row.height, SMALL), SMALL, MUTED);
+            }
+            case PICKER -> renderPicker(graphics, row);
             case KEYBIND -> {
                 boolean capturing = capturingCommandKey == row.index;
                 int keyCode = FeatureSettings.commandKeybinds().get(row.index).keyCode();
@@ -769,6 +804,125 @@ public class LivAddonsScreen extends Screen {
         SmoothRoundedRect.draw(graphics, x, y, 20, 10, RADIUS, mix(OFF, accent, on));
         int knobX = x + 2 + Math.round(10 * on);
         SmoothRoundedRect.draw(graphics, knobX, y + 2, 6, 6, 1, mix(MUTED, BODY, on));
+    }
+
+    // ---------------------------------------------------------------- color picker
+
+    private int pickerSquareX(Row row) { return row.x + 8; }
+    private int pickerSquareY(Row row) { return row.y + 8; }
+    private int pickerSquareW(Row row) { return row.w - 16; }
+    private int pickerSquareH(Row row) { return row.height - 34; }
+    private int pickerHueY(Row row) { return pickerSquareY(row) + pickerSquareH(row) + 8; }
+
+    private void renderPicker(GuiGraphicsExtractor graphics, Row row) {
+        int sx = pickerSquareX(row), sy = pickerSquareY(row), sw = pickerSquareW(row), sh = pickerSquareH(row);
+        int cell = 3;
+        for (int py = 0; py < sh; py += cell) {
+            float value = 1f - py / (float) Math.max(1, sh - 1);
+            for (int px = 0; px < sw; px += cell) {
+                float saturation = px / (float) Math.max(1, sw - 1);
+                graphics.fill(sx + px, sy + py, sx + Math.min(sw, px + cell), sy + Math.min(sh, py + cell),
+                        hsvColor(pickerHue, saturation, value));
+            }
+        }
+        int hueY = pickerHueY(row);
+        for (int px = 0; px < sw; px += 2) {
+            graphics.fill(sx + px, hueY, sx + Math.min(sw, px + 2), hueY + 10,
+                    hsvColor(px / (float) Math.max(1, sw - 1), 1f, 1f));
+        }
+
+        int markerX = sx + Math.round(pickerSat * (sw - 1));
+        int markerY = sy + Math.round((1f - pickerVal) * (sh - 1));
+        SmoothRoundedRect.outlined(graphics, markerX - 4, markerY - 4, 8, 8, RADIUS, 0xFFFFFFFF,
+                hsvColor(pickerHue, pickerSat, pickerVal));
+
+        int hueX = sx + Math.round(pickerHue * (sw - 1));
+        graphics.fill(hueX - 2, hueY - 2, hueX + 2, hueY + 12, 0xFF000000);
+        graphics.fill(hueX - 1, hueY - 1, hueX + 1, hueY + 11, 0xFFFFFFFF);
+    }
+
+    private void openColorPicker(Row row) {
+        if (row.pickerId.equals(openPicker)) {
+            openPicker = null;
+            return;
+        }
+        openPicker = row.pickerId;
+        float[] hsv = toHsv(parseHex(row.hex.get()));
+        pickerHue = hsv[0];
+        pickerSat = hsv[1];
+        pickerVal = hsv[2];
+    }
+
+    private void clickPicker(Row row, double mouseX, double mouseY) {
+        int sx = pickerSquareX(row), sy = pickerSquareY(row), sw = pickerSquareW(row), sh = pickerSquareH(row);
+        int hueY = pickerHueY(row);
+        if (mouseX >= sx && mouseX <= sx + sw && mouseY >= sy && mouseY <= sy + sh) pickerDrag = 1;
+        else if (mouseX >= sx && mouseX <= sx + sw && mouseY >= hueY - 3 && mouseY <= hueY + 13) pickerDrag = 2;
+        else return;
+        pickerDragRow = row;
+        updatePicker(row, mouseX, mouseY);
+    }
+
+    private void updatePicker(Row row, double mouseX, double mouseY) {
+        int sx = pickerSquareX(row), sy = pickerSquareY(row), sw = pickerSquareW(row), sh = pickerSquareH(row);
+        if (pickerDrag == 1) {
+            pickerSat = clamp01((float) (mouseX - sx) / (sw - 1));
+            pickerVal = 1f - clamp01((float) (mouseY - sy) / (sh - 1));
+        } else if (pickerDrag == 2) {
+            pickerHue = clamp01((float) (mouseX - sx) / (sw - 1));
+        } else {
+            return;
+        }
+        row.hexSetter.accept(FeatureSettings.colorHex(hsvColor(pickerHue, pickerSat, pickerVal)));
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0f, Math.min(1f, value));
+    }
+
+    private static int parseHex(String hex) {
+        try {
+            return 0xFF000000 | Integer.parseInt(hex.trim().replace("#", ""), 16);
+        } catch (Exception e) {
+            return 0xFFFFFFFF;
+        }
+    }
+
+    private static float[] toHsv(int color) {
+        float red = ((color >> 16) & 255) / 255f;
+        float green = ((color >> 8) & 255) / 255f;
+        float blue = (color & 255) / 255f;
+        float max = Math.max(red, Math.max(green, blue));
+        float min = Math.min(red, Math.min(green, blue));
+        float delta = max - min;
+        float hue;
+        if (delta == 0) hue = 0;
+        else if (max == red) hue = ((green - blue) / delta % 6f) / 6f;
+        else if (max == green) hue = ((blue - red) / delta + 2f) / 6f;
+        else hue = ((red - green) / delta + 4f) / 6f;
+        if (hue < 0) hue += 1f;
+        return new float[]{hue, max == 0 ? 0 : delta / max, max};
+    }
+
+    private static int hsvColor(float hue, float saturation, float value) {
+        hue = hue - (float) Math.floor(hue);
+        if (hue >= 1f) hue = 0f;
+        float scaled = hue * 6f;
+        int sector = (int) Math.floor(scaled);
+        float fraction = scaled - sector;
+        float p = value * (1f - saturation);
+        float q = value * (1f - saturation * fraction);
+        float t = value * (1f - saturation * (1f - fraction));
+        float red, green, blue;
+        switch (sector % 6) {
+            case 0 -> { red = value; green = t; blue = p; }
+            case 1 -> { red = q; green = value; blue = p; }
+            case 2 -> { red = p; green = value; blue = t; }
+            case 3 -> { red = p; green = q; blue = value; }
+            case 4 -> { red = t; green = p; blue = value; }
+            default -> { red = value; green = p; blue = q; }
+        }
+        return 0xFF000000 | Math.round(red * 255) << 16 | Math.round(green * 255) << 8 | Math.round(blue * 255);
     }
 
     private int settingsButtonWidth() {
@@ -857,7 +1011,7 @@ public class LivAddonsScreen extends Screen {
         if (mouseY >= viewTop && mouseY < viewBottom) {
             for (Row row : rows) {
                 if (inside(mouseX, mouseY, row.x, row.y, row.w, row.height)) {
-                    clickRow(row, mouseX, button);
+                    clickRow(row, mouseX, mouseY, button);
                     return true;
                 }
             }
@@ -865,7 +1019,7 @@ public class LivAddonsScreen extends Screen {
         return inside(mouseX, mouseY, left, top, panelWidth, panelHeight) || super.mouseClicked(event, consumed);
     }
 
-    private void clickRow(Row row, double mouseX, int button) {
+    private void clickRow(Row row, double mouseX, double mouseY, int button) {
         switch (row.kind) {
             case MODULE -> {
                 if (button == 1 && row.hasSettings) {
@@ -877,6 +1031,12 @@ public class LivAddonsScreen extends Screen {
                     else if (row.label.equals("GUI Positions"))
                         Minecraft.getInstance().gui.setScreen(new GuiPositionsScreen());
                 }
+            }
+            case COLOR -> {
+                if (button == 0) openColorPicker(row);
+            }
+            case PICKER -> {
+                if (button == 0) clickPicker(row, mouseX, mouseY);
             }
             case TOGGLE, CYCLE, BUTTON -> {
                 if (button == 0 && row.action != null) row.action.run();
@@ -912,6 +1072,7 @@ public class LivAddonsScreen extends Screen {
     }
 
     private void closeSettings() {
+        openPicker = null;
         setFocused(null);
         selectedModule = null;
         scroll = scrollTarget = 0;
@@ -921,8 +1082,6 @@ public class LivAddonsScreen extends Screen {
     private boolean fieldUnderMouse(double mouseX, double mouseY) {
         List<SmoothField> boxes = new ArrayList<>(commandFields);
         boxes.add(nickField);
-        boxes.add(startColorField);
-        boxes.add(endColorField);
         boxes.add(melodyMessageField);
         boxes.add(searchField);
         for (SmoothField box : boxes) {
@@ -941,6 +1100,10 @@ public class LivAddonsScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (pickerDrag != 0 && pickerDragRow != null) {
+            updatePicker(pickerDragRow, event.x(), event.y());
+            return true;
+        }
         if (draggedRow != null) {
             updateSlider(draggedRow, event.x());
             return true;
@@ -951,6 +1114,8 @@ public class LivAddonsScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         draggedRow = null;
+        pickerDrag = 0;
+        pickerDragRow = null;
         return super.mouseReleased(event);
     }
 
@@ -1080,7 +1245,7 @@ public class LivAddonsScreen extends Screen {
         nick = nick.substring(0, Math.min(20, nick.length()));
         PlayerCosmeticData data = new PlayerCosmeticData(
                 client.player.getUUID().toString(), client.player.getName().getString(), nick,
-                startColorField.getValue(), endColorField.getValue(), bold, italic,
+                startColor, endColor, bold, italic,
                 visualHeight, activeCosmetics
         );
 
