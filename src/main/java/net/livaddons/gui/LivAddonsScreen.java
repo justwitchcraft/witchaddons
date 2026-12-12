@@ -44,6 +44,7 @@ public class LivAddonsScreen extends Screen {
     private static final int KNOB = 0xFFF4F4F7;
     private static final int DANGER = 0xFFE58A9A;
 
+    private static final int RADIUS = 2;
     private static final float TITLE = 11f;
     private static final float LABEL = 9f;
     private static final float SMALL = 7.5f;
@@ -551,30 +552,30 @@ public class LivAddonsScreen extends Screen {
         int body = 0xFF000000 | FeatureSettings.guiBody();
 
         // shadow + panel
-        SmoothRoundedRect.draw(graphics, left - 3, top - 2, panelWidth + 6, panelHeight + 7, 10, 0x30000000);
-        SmoothRoundedRect.draw(graphics, left - 1, top, panelWidth + 2, panelHeight + 2, 8, 0x40000000);
-        SmoothRoundedRect.draw(graphics, left, top, panelWidth, panelHeight, 7, LINE);
-        SmoothRoundedRect.draw(graphics, left + 1, top + 1, panelWidth - 2, panelHeight - 2, 6, body);
+        graphics.fill(left - 1, top + 1, left + panelWidth + 1, top + panelHeight + 3, 0x40000000);
+        SmoothRoundedRect.draw(graphics, left, top, panelWidth, panelHeight, RADIUS, LINE);
+        SmoothRoundedRect.draw(graphics, left + 1, top + 1, panelWidth - 2, panelHeight - 2, RADIUS, body);
 
         // header
-        SmoothRoundedRect.draw(graphics, left + 1, top + 1, panelWidth - 2, HEADER_H, 6, header);
-        graphics.fill(left + 1, top + HEADER_H - 6, left + panelWidth - 1, top + HEADER_H, header);
+        SmoothRoundedRect.draw(graphics, left + 1, top + 1, panelWidth - 2, HEADER_H, RADIUS, header);
+        graphics.fill(left + 1, top + HEADER_H - RADIUS, left + panelWidth - 1, top + HEADER_H, header);
         graphics.fill(left + 1, top + HEADER_H, left + panelWidth - 1, top + HEADER_H + 1, LINE);
-        SmoothRoundedRect.draw(graphics, left + 12, top + 9, 18, 18, 5, accent);
-        SmoothText.drawCentered(graphics, "L", left + 21, SmoothText.centerY(top + 9, 18, 10f), 10f, KNOB, true);
-        SmoothText.draw(graphics, "LivAddons", left + 38, SmoothText.centerY(top + 1, HEADER_H, TITLE),
+        graphics.fill(left + 14, top + 12, left + 16, top + HEADER_H - 11, accent);
+        SmoothText.draw(graphics, "LivAddons", left + 22, SmoothText.centerY(top + 1, HEADER_H, TITLE),
                 TITLE, TEXT, true);
         int titleWidth = SmoothText.width("LivAddons", TITLE, true);
-        SmoothText.draw(graphics, "v" + modVersion(), left + 44 + titleWidth,
+        SmoothText.draw(graphics, "v" + modVersion(), left + 28 + titleWidth,
                 SmoothText.centerY(top + 1, HEADER_H, SMALL) + 1, SMALL, DIM);
 
-        int closeX = left + panelWidth - 30;
-        int closeY = top + 8;
-        boolean closeHover = inside(mouseX, mouseY, closeX, closeY, 20, 20);
+        int closeWidth = closeWidth();
+        int closeX = left + panelWidth - closeWidth - 10;
+        int closeY = top + 9;
+        boolean closeHover = inside(mouseX, mouseY, closeX, closeY, closeWidth, 18);
         float closeAnim = animate("close", closeHover);
-        if (closeAnim > 0.01f) SmoothRoundedRect.draw(graphics, closeX, closeY, 20, 20, 6,
-                withAlpha(0xFF5A2932, closeAnim));
-        drawCross(graphics, closeX + 10, closeY + 10, 3, mix(MUTED, TEXT, closeAnim));
+        if (closeAnim > 0.01f) SmoothRoundedRect.draw(graphics, closeX, closeY, closeWidth, 18, RADIUS,
+                withAlpha(CONTROL_HOVER, closeAnim));
+        SmoothText.drawCentered(graphics, "Close", closeX + closeWidth / 2, SmoothText.centerY(closeY, 18, SMALL),
+                SMALL, mix(MUTED, TEXT, closeAnim), false);
 
         // sidebar
         graphics.fill(left + sidebarWidth, top + HEADER_H + 1, left + sidebarWidth + 1,
@@ -589,10 +590,9 @@ public class LivAddonsScreen extends Screen {
             boolean selected = name.equals(category) && (selectedModule != null || query.isBlank());
             boolean hover = inside(mouseX, mouseY, tx, ty, tw, TAB_H);
             float anim = animate("tab:" + name, selected || hover);
-            if (anim > 0.01f) SmoothRoundedRect.draw(graphics, tx, ty, tw, TAB_H, 6, withAlpha(ROW_HOVER, anim));
-            if (selected) SmoothRoundedRect.draw(graphics, tx + 1, ty + 6, 3, TAB_H - 12, 1, accent);
-            drawCategoryIcon(graphics, name, tx + 10, ty + TAB_H / 2, selected ? accent : mix(DIM, MUTED, anim));
-            SmoothText.draw(graphics, name, tx + 22, SmoothText.centerY(ty, TAB_H, LABEL), LABEL,
+            if (anim > 0.01f) SmoothRoundedRect.draw(graphics, tx, ty, tw, TAB_H, RADIUS, withAlpha(ROW_HOVER, anim));
+            if (selected) graphics.fill(tx, ty + 6, tx + 2, ty + TAB_H - 6, accent);
+            SmoothText.draw(graphics, name, tx + 10, SmoothText.centerY(ty, TAB_H, LABEL), LABEL,
                     mix(MUTED, TEXT, anim));
             long enabled = modules.stream().filter(row -> row.category.equals(name) && row.on != null
                     && row.on.getAsBoolean()).count();
@@ -607,13 +607,12 @@ public class LivAddonsScreen extends Screen {
         // content top bar
         int barY = top + HEADER_H + 10;
         if (selectedModule != null) {
-            String back = category;
-            int backWidth = SmoothText.width(back, LABEL) + 26;
+            int backWidth = backWidth();
             boolean backHover = inside(mouseX, mouseY, contentX, barY, backWidth, 20);
-            SmoothRoundedRect.draw(graphics, contentX, barY, backWidth, 20, 6, backHover ? CONTROL_HOVER : CONTROL);
-            drawChevron(graphics, contentX + 10, barY + 10, false, backHover ? TEXT : MUTED);
-            SmoothText.draw(graphics, back, contentX + 17, SmoothText.centerY(barY, 20, LABEL), LABEL,
-                    backHover ? TEXT : MUTED);
+            SmoothRoundedRect.draw(graphics, contentX, barY, backWidth, 20, RADIUS,
+                    backHover ? CONTROL_HOVER : CONTROL);
+            SmoothText.drawCentered(graphics, "Back", contentX + backWidth / 2,
+                    SmoothText.centerY(barY, 20, LABEL), LABEL, backHover ? TEXT : MUTED, false);
             SmoothText.draw(graphics, selectedModule, contentX + backWidth + 12,
                     SmoothText.centerY(barY, 20, 10f), 10f, TEXT, true);
         }
@@ -635,7 +634,7 @@ public class LivAddonsScreen extends Screen {
         if (contentHeight > viewHeight) {
             int barHeight = Math.max(24, viewHeight * viewHeight / contentHeight);
             int barTop = viewTop + Math.round((viewHeight - barHeight) * scroll / (contentHeight - viewHeight));
-            SmoothRoundedRect.draw(graphics, left + panelWidth - 8, barTop, 3, barHeight, 1, OFF);
+            graphics.fill(left + panelWidth - 7, barTop, left + panelWidth - 5, barTop + barHeight, OFF);
         }
     }
 
@@ -653,19 +652,19 @@ public class LivAddonsScreen extends Screen {
                 return;
             }
             case PREVIEW -> {
-                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, 6, 0xFF111217);
+                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, RADIUS, 0xFF111217);
                 graphics.centeredText(font, row.preview.get(), row.x + row.w / 2,
                         row.y + (row.height - 8) / 2, 0xFFFFFFFF);
                 return;
             }
             case BUTTON -> {
-                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, 6,
+                SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, RADIUS,
                         mix(CONTROL, CONTROL_HOVER, hoverAnim));
                 SmoothText.drawCentered(graphics, row.label, row.x + row.w / 2, textY, LABEL,
                         mix(MUTED, TEXT, hoverAnim), false);
                 return;
             }
-            default -> SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, 6,
+            default -> SmoothRoundedRect.draw(graphics, row.x, row.y, row.w, row.height, RADIUS,
                     mix(ROW, ROW_HOVER, hoverAnim));
         }
 
@@ -673,38 +672,40 @@ public class LivAddonsScreen extends Screen {
             case MODULE -> {
                 boolean on = row.on != null && row.on.getAsBoolean();
                 float onAnim = animate("on:" + key, on);
-                if (row.on != null) SmoothRoundedRect.draw(graphics, row.x, row.y + 8, 2, row.height - 16, 1,
+                if (row.on != null) graphics.fill(row.x, row.y + 8, row.x + 2, row.y + row.height - 8,
                         mix(OFF, accent, onAnim));
-                int rightSpace = (row.hasSettings ? 22 : 0) + (row.on != null ? 34 : 0) + 12;
+                int settingsWidth = settingsButtonWidth();
+                int rightSpace = (row.hasSettings ? settingsWidth + 8 : 0) + (row.on != null ? 30 : 0) + 12;
                 int titleY = row.y + 8;
                 SmoothText.draw(graphics, SmoothText.fit(row.label, LABEL, row.w - rightSpace - 14),
                         row.x + 12, titleY, LABEL, row.on == null ? TEXT : mix(MUTED, TEXT, onAnim));
                 SmoothText.draw(graphics, SmoothText.fit(row.note, SMALL, row.w - rightSpace - 14),
                         row.x + 12, titleY + 12, SMALL, DIM);
-                int switchX = row.x + row.w - (row.hasSettings ? 54 : 34);
-                if (row.on != null) drawSwitch(graphics, switchX, row.y + (row.height - 12) / 2, onAnim, accent);
+                int switchX = row.x + row.w - 30 - (row.hasSettings ? settingsWidth + 8 : 0);
+                if (row.on != null) drawSwitch(graphics, switchX, row.y + (row.height - 10) / 2, onAnim, accent);
                 if (row.hasSettings) {
-                    boolean arrowHover = hover && mouseX >= row.x + row.w - 24;
-                    if (arrowHover) SmoothRoundedRect.draw(graphics, row.x + row.w - 24, row.y + 7, 18,
-                            row.height - 14, 5, CONTROL_HOVER);
-                    drawChevron(graphics, row.x + row.w - 15, row.y + row.height / 2, true,
-                            arrowHover ? TEXT : MUTED);
+                    int buttonX = row.x + row.w - settingsWidth - 6;
+                    int buttonY = row.y + (row.height - 18) / 2;
+                    boolean settingsHover = inside(mouseX, mouseY, buttonX, buttonY, settingsWidth, 18);
+                    SmoothRoundedRect.draw(graphics, buttonX, buttonY, settingsWidth, 18, RADIUS,
+                            settingsHover ? CONTROL_HOVER : CONTROL);
+                    SmoothText.drawCentered(graphics, "Settings", buttonX + settingsWidth / 2,
+                            SmoothText.centerY(buttonY, 18, SMALL), SMALL, settingsHover ? TEXT : MUTED, false);
                 }
             }
             case TOGGLE -> {
                 float onAnim = animate("on:" + key, row.on.getAsBoolean());
                 SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, mix(MUTED, TEXT, onAnim));
-                drawSwitch(graphics, row.x + row.w - 34, row.y + (row.height - 12) / 2, onAnim, accent);
+                drawSwitch(graphics, row.x + row.w - 30, row.y + (row.height - 10) / 2, onAnim, accent);
             }
             case CYCLE -> {
                 SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
                 String value = row.value.get();
-                int valueWidth = SmoothText.width(value, LABEL) + 26;
+                int valueWidth = SmoothText.width(value, LABEL) + 18;
                 int pillX = row.x + row.w - valueWidth - 6;
-                SmoothRoundedRect.draw(graphics, pillX, row.y + 5, valueWidth, row.height - 10, 5,
+                SmoothRoundedRect.draw(graphics, pillX, row.y + 4, valueWidth, row.height - 8, RADIUS,
                         mix(CONTROL, CONTROL_HOVER, hoverAnim));
                 SmoothText.draw(graphics, value, pillX + 9, textY, LABEL, accent);
-                drawChevron(graphics, pillX + valueWidth - 10, row.y + row.height / 2, true, MUTED);
             }
             case SLIDER -> {
                 SmoothText.draw(graphics, row.label, row.x + 12, textY, LABEL, TEXT);
@@ -715,10 +716,10 @@ public class LivAddonsScreen extends Screen {
                 float progress = (value - row.min) / (float) (row.max - row.min);
                 float shown = animateTo("slider:" + key, progress);
                 int filled = Math.round(trackWidth * shown);
-                SmoothRoundedRect.draw(graphics, trackX, trackY, trackWidth, 4, 2, OFF);
-                if (filled > 0) SmoothRoundedRect.draw(graphics, trackX, trackY, Math.max(4, filled), 4, 2, accent);
-                int knobX = trackX + filled - 5;
-                SmoothRoundedRect.draw(graphics, knobX, trackY - 3, 10, 10, 5, KNOB);
+                graphics.fill(trackX, trackY + 1, trackX + trackWidth, trackY + 3, OFF);
+                graphics.fill(trackX, trackY + 1, trackX + filled, trackY + 3, accent);
+                int knobX = Math.max(trackX, Math.min(trackX + trackWidth - 4, trackX + filled - 2));
+                SmoothRoundedRect.draw(graphics, knobX, trackY - 3, 4, 10, 1, KNOB);
                 String valueText = value + row.suffix;
                 SmoothText.draw(graphics, valueText, row.x + row.w - 12 - SmoothText.width(valueText, LABEL),
                         textY, LABEL, MUTED);
@@ -730,16 +731,19 @@ public class LivAddonsScreen extends Screen {
                 int keyX = row.x + 6;
                 int keyY = row.y + (row.height - 18) / 2;
                 boolean keyHover = inside(mouseX, mouseY, keyX, keyY, 68, 18);
-                SmoothRoundedRect.draw(graphics, keyX, keyY, 68, 18, 5,
+                SmoothRoundedRect.draw(graphics, keyX, keyY, 68, 18, RADIUS,
                         capturing ? withAlpha(accent, 0.25f) : keyHover ? CONTROL_HOVER : CONTROL);
                 String keyLabel = capturing ? "Press a key" : keyName(keyCode);
                 SmoothText.drawCentered(graphics, SmoothText.fit(keyLabel, SMALL, 62), keyX + 34,
                         SmoothText.centerY(keyY, 18, SMALL), SMALL,
                         capturing || keyCode >= 0 ? accent : MUTED, false);
-                int removeX = row.x + row.w - 24;
-                boolean removeHover = inside(mouseX, mouseY, removeX, keyY, 18, 18);
-                SmoothRoundedRect.draw(graphics, removeX, keyY, 18, 18, 5, removeHover ? 0xFF5A2932 : 0xFF2A1F25);
-                drawCross(graphics, removeX + 9, keyY + 9, 3, removeHover ? TEXT : DANGER);
+                int removeWidth = removeButtonWidth();
+                int removeX = row.x + row.w - removeWidth - 6;
+                boolean removeHover = inside(mouseX, mouseY, removeX, keyY, removeWidth, 18);
+                SmoothRoundedRect.draw(graphics, removeX, keyY, removeWidth, 18, RADIUS,
+                        removeHover ? 0xFF5A2932 : 0xFF2A1F25);
+                SmoothText.drawCentered(graphics, "Remove", removeX + removeWidth / 2,
+                        SmoothText.centerY(keyY, 18, SMALL), SMALL, removeHover ? TEXT : DANGER, false);
             }
             default -> {
             }
@@ -759,54 +763,25 @@ public class LivAddonsScreen extends Screen {
     }
 
     private void drawSwitch(GuiGraphicsExtractor graphics, int x, int y, float on, int accent) {
-        SmoothRoundedRect.draw(graphics, x, y, 22, 12, 6, mix(OFF, accent, on));
+        SmoothRoundedRect.draw(graphics, x, y, 20, 10, RADIUS, mix(OFF, accent, on));
         int knobX = x + 2 + Math.round(10 * on);
-        SmoothRoundedRect.draw(graphics, knobX, y + 2, 8, 8, 4, KNOB);
+        SmoothRoundedRect.draw(graphics, knobX, y + 2, 6, 6, 1, KNOB);
     }
 
-    /** Small chevron made of 1px steps; right = '>' else '<'. */
-    private void drawChevron(GuiGraphicsExtractor graphics, int cx, int cy, boolean right, int color) {
-        for (int i = 0; i < 4; i++) {
-            int dx = right ? i - 2 : 2 - i - 1;
-            graphics.fill(cx + dx, cy - 4 + i, cx + dx + 2, cy - 3 + i, color);
-            graphics.fill(cx + dx, cy + 3 - i, cx + dx + 2, cy + 4 - i, color);
-        }
+    private int settingsButtonWidth() {
+        return SmoothText.width("Settings", SMALL) + 14;
     }
 
-    private void drawCross(GuiGraphicsExtractor graphics, int cx, int cy, int r, int color) {
-        for (int i = -r; i <= r; i++) {
-            graphics.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, color);
-            graphics.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, color);
-        }
+    private int removeButtonWidth() {
+        return SmoothText.width("Remove", SMALL) + 14;
     }
 
-    /** Simple geometric icon per category. */
-    private void drawCategoryIcon(GuiGraphicsExtractor graphics, String name, int x, int cy, int color) {
-        switch (name) {
-            case "General" -> {
-                SmoothRoundedRect.draw(graphics, x - 4, cy - 4, 8, 8, 4, color);
-                SmoothRoundedRect.draw(graphics, x - 2, cy - 2, 4, 4, 2, 0xFF000000 | FeatureSettings.guiBody());
-            }
-            case "Dungeons" -> {
-                graphics.fill(x - 4, cy - 1, x + 4, cy + 4, color);
-                graphics.fill(x - 4, cy - 4, x - 2, cy - 1, color);
-                graphics.fill(x - 1, cy - 4, x + 1, cy - 1, color);
-                graphics.fill(x + 2, cy - 4, x + 4, cy - 1, color);
-            }
-            case "Floor 7" -> {
-                for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
-                    graphics.fill(x - 4 + i * 3, cy - 4 + j * 3, x - 2 + i * 3, cy - 2 + j * 3, color);
-            }
-            case "Render" -> {
-                SmoothRoundedRect.draw(graphics, x - 5, cy - 3, 10, 6, 3, color);
-                SmoothRoundedRect.draw(graphics, x - 2, cy - 2, 4, 4, 2, 0xFF000000 | FeatureSettings.guiBody());
-            }
-            default -> {
-                SmoothRoundedRect.draw(graphics, x - 5, cy - 1, 2, 2, 1, color);
-                SmoothRoundedRect.draw(graphics, x - 1, cy - 1, 2, 2, 1, color);
-                SmoothRoundedRect.draw(graphics, x + 3, cy - 1, 2, 2, 1, color);
-            }
-        }
+    private int backWidth() {
+        return SmoothText.width("Back", LABEL) + 20;
+    }
+
+    private int closeWidth() {
+        return SmoothText.width("Close", SMALL) + 16;
     }
 
     private float animate(String key, boolean target) {
@@ -853,7 +828,7 @@ public class LivAddonsScreen extends Screen {
         if (fieldUnderMouse(mouseX, mouseY)) return super.mouseClicked(event, consumed);
         setFocused(null);
 
-        if (inside(mouseX, mouseY, left + panelWidth - 30, top + 8, 20, 20)) {
+        if (inside(mouseX, mouseY, left + panelWidth - closeWidth() - 10, top + 9, closeWidth(), 18)) {
             onClose();
             return true;
         }
@@ -870,8 +845,7 @@ public class LivAddonsScreen extends Screen {
         }
 
         if (selectedModule != null) {
-            int backWidth = SmoothText.width(category, LABEL) + 26;
-            if (inside(mouseX, mouseY, contentX, top + HEADER_H + 10, backWidth, 20)) {
+            if (inside(mouseX, mouseY, contentX, top + HEADER_H + 10, backWidth(), 20)) {
                 closeSettings();
                 return true;
             }
@@ -894,7 +868,7 @@ public class LivAddonsScreen extends Screen {
                 if (button == 1 && row.hasSettings) {
                     openSettings(row);
                 } else if (button == 0) {
-                    boolean arrow = row.hasSettings && mouseX >= row.x + row.w - 24;
+                    boolean arrow = row.hasSettings && mouseX >= row.x + row.w - settingsButtonWidth() - 6;
                     if (row.action != null && !arrow) row.action.run();
                     else if (row.hasSettings) openSettings(row);
                     else if (row.label.equals("GUI Positions"))
@@ -914,7 +888,7 @@ public class LivAddonsScreen extends Screen {
                 if (button != 0) return;
                 if (mouseX >= row.x + 6 && mouseX <= row.x + 74) {
                     capturingCommandKey = row.index;
-                } else if (mouseX >= row.x + row.w - 24) {
+                } else if (mouseX >= row.x + row.w - removeButtonWidth() - 6) {
                     FeatureSettings.removeCommandKeybind(row.index);
                     rebuildCommandFields();
                 }
@@ -1041,7 +1015,7 @@ public class LivAddonsScreen extends Screen {
         }
 
         private int textX() {
-            return getX() + PAD + (search ? 14 : 0);
+            return getX() + PAD;
         }
 
         @Override
@@ -1066,8 +1040,7 @@ public class LivAddonsScreen extends Screen {
             int accent = 0xFF000000 | FeatureSettings.guiAccent();
             boolean hover = inside(mouseX, mouseY, x, y, w, h);
             int border = isFocused() ? withAlpha(accent, 0.8f) : hover ? 0xFF33343F : 0xFF2A2B34;
-            SmoothRoundedRect.outlined(g, x, y, w, h, 6, border, 0xFF111217);
-            if (search) drawSearchIcon(g, x + PAD + 4, y + h / 2, isFocused() ? TEXT : DIM);
+            SmoothRoundedRect.outlined(g, x, y, w, h, RADIUS, border, 0xFF111217);
 
             String value = getValue();
             int tx = textX();
@@ -1092,11 +1065,6 @@ public class LivAddonsScreen extends Screen {
             g.disableScissor();
         }
 
-        private void drawSearchIcon(GuiGraphicsExtractor g, int cx, int cy, int color) {
-            SmoothRoundedRect.outlined(g, cx - 4, cy - 4, 7, 7, 3, color, 0xFF111217);
-            g.fill(cx + 2, cy + 2, cx + 3, cy + 3, color);
-            g.fill(cx + 3, cy + 3, cx + 4, cy + 4, color);
-        }
     }
 
     // ---------------------------------------------------------------- actions & helpers
