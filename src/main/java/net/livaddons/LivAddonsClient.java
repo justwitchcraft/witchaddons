@@ -61,7 +61,7 @@ public class LivAddonsClient implements ClientModInitializer {
             dispatcher.register(ClientCommands.literal("livaddons")
                     .executes(context -> {
                         Minecraft client = Minecraft.getInstance();
-                        client.execute(() -> client.setScreen(new LivAddonsScreen()));
+                        client.execute(() -> client.gui.setScreen(new LivAddonsScreen()));
                         return 1;
                     })
             );

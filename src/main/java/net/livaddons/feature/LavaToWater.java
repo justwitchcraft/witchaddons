@@ -17,7 +17,7 @@ public final class LavaToWater {
                 && client.level != null;
         if (active != lastActive) {
             lastActive = active;
-            if (client.level != null) client.levelRenderer.allChanged();
+            if (client.level != null) client.levelExtractor.allChanged();
         }
     }
 }

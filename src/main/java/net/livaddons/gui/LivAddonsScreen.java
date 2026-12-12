@@ -490,7 +490,7 @@ public class LivAddonsScreen extends Screen {
         if (categories[4].open
                 && inside(mouseX, mouseY, miscX(), positionsY, panelWidth, 22)
                 && event.button() == 0) {
-            Minecraft.getInstance().setScreen(new GuiPositionsScreen());
+            Minecraft.getInstance().gui.setScreen(new GuiPositionsScreen());
             return true;
         }
 
@@ -1326,7 +1326,7 @@ public class LivAddonsScreen extends Screen {
                 cosmeticsExpanded = false;
                 updateWidgetVisibility();
             }
-            case "GUI Positions" -> Minecraft.getInstance().setScreen(new GuiPositionsScreen());
+            case "GUI Positions" -> Minecraft.getInstance().gui.setScreen(new GuiPositionsScreen());
             default -> {
             }
         }

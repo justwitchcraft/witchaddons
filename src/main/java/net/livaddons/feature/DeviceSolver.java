@@ -82,7 +82,7 @@ public final class DeviceSolver {
         for (BlockPos pos : I4_BLOCKS) {
             if (client.level.getBlockState(pos).is(Blocks.EMERALD_BLOCK)) {
                 addBox(pos, 0xFF20FF55);
-            } else if (client.level.getBlockState(pos).is(Blocks.BLUE_TERRACOTTA)) {
+            } else if (client.level.getBlockState(pos).is(Blocks.DYED_TERRACOTTA.blue())) {
                 addBox(pos, 0xFFFF3030);
             }
         }

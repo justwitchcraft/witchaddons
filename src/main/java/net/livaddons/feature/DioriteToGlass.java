@@ -16,7 +16,7 @@ public final class DioriteToGlass {
                 && client.level != null;
         if (next != active) {
             active = next;
-            if (client.level != null) client.levelRenderer.allChanged();
+            if (client.level != null) client.levelExtractor.allChanged();
         }
     }
 }

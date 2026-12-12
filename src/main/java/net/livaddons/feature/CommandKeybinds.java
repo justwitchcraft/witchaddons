@@ -12,7 +12,7 @@ public final class CommandKeybinds {
     private CommandKeybinds() {}
 
     public static void tick(Minecraft client) {
-        if (client.player == null || client.getConnection() == null || client.screen != null) {
+        if (client.player == null || client.getConnection() == null || client.gui.screen() != null) {
             PRESSED.clear();
             return;
         }

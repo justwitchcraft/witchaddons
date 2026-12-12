@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
     @Redirect(
-            method = "renderScreenEffect",
+            method = "submit",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z")
     )

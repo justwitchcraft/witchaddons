@@ -336,7 +336,7 @@ public final class FeatureSettings {
     }
     private static void refreshWorldRenderer() {
         Minecraft client = Minecraft.getInstance();
-        if (client.level != null) client.levelRenderer.allChanged();
+        if (client.level != null) client.levelExtractor.allChanged();
     }
     private static boolean bool(JsonObject o, String key, boolean fallback) {
         return o.has(key) ? o.get(key).getAsBoolean() : fallback;

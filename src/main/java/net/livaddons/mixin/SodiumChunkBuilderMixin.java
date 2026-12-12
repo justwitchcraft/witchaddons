@@ -16,7 +16,7 @@ public abstract class SodiumChunkBuilderMixin {
     private BlockState livaddons$renderDioriteAsGlass(BlockState state) {
         if (FeatureSettings.dioriteToGlassEnabled()
                 && (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE))) {
-            return Blocks.GRAY_STAINED_GLASS.defaultBlockState();
+            return Blocks.STAINED_GLASS.gray().defaultBlockState();
         }
         return state;
     }

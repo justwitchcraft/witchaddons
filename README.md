@@ -57,8 +57,8 @@ All cosmetics are automatically synchronized and visible to any other players ru
 
 # Installation
 
-1. Install **Minecraft 1.21.6**.
-2. Install **Fabric Loader** (`0.15.0+` or newer).
+1. Install **Minecraft 26.2**.
+2. Install **Fabric Loader** (`0.20.1+` or newer) and **Fabric API**.
 3. Download the latest **LivAddons** release.
 4. Place the `.jar` file into your `.minecraft/mods` folder.
 5. Launch Minecraft, join **Hypixel**, and run `/livaddons`.
@@ -69,9 +69,10 @@ All cosmetics are automatically synchronized and visible to any other players ru
 
 | Component | Version |
 |-----------|---------|
-| Minecraft | `1.21.6` |
-| Fabric Loader | `0.15.0+` |
-| Java | `21+` |
+| Minecraft | `26.2` |
+| Fabric Loader | `0.20.1+` |
+| Fabric API | `0.161.1+26.2` |
+| Java | `25+` |
 
 ---
 

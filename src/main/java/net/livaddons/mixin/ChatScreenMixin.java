@@ -27,7 +27,7 @@ public abstract class ChatScreenMixin {
         if (!matches) return;
 
         Minecraft minecraft = Minecraft.getInstance();
-        ChatComponent chat = minecraft.gui.getChat();
+        ChatComponent chat = minecraft.gui.hud.getChat();
         String message = ((ChatCopyAccess) chat).livaddons$messageAt(
                 event.x(), event.y(), minecraft.getWindow().getGuiScaledHeight());
         if (message == null || message.isBlank()) return;

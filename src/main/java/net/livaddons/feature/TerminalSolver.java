@@ -73,7 +73,7 @@ public final class TerminalSolver {
         } else if (title.contains("correct all") && title.contains("pane")) {
             for (Slot slot : terminalSlots) {
                 ItemStack stack = slot.getItem();
-                if (stack.is(Items.RED_STAINED_GLASS_PANE)
+                if (stack.is(Items.STAINED_GLASS_PANE.red())
                         || itemName(slot).contains("red stained glass")) {
                     result.add(new Target(slot, 1));
                 }
@@ -117,15 +117,15 @@ public final class TerminalSolver {
 
     private static boolean isCompletedOrderSlot(ItemStack stack) {
         String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
-        return stack.is(Items.LIME_STAINED_GLASS_PANE)
-                || stack.is(Items.GREEN_STAINED_GLASS_PANE)
+        return stack.is(Items.STAINED_GLASS_PANE.lime())
+                || stack.is(Items.STAINED_GLASS_PANE.green())
                 || name.contains("green stained glass")
                 || name.contains("lime stained glass");
     }
 
     private static boolean isOrderCandidate(ItemStack stack) {
         String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
-        return stack.is(Items.RED_STAINED_GLASS_PANE)
+        return stack.is(Items.STAINED_GLASS_PANE.red())
                 || name.contains("red stained glass");
     }
 
@@ -164,11 +164,11 @@ public final class TerminalSolver {
     }
 
     private static int rubixColorIndex(ItemStack stack) {
-        if (stack.is(Items.RED_STAINED_GLASS_PANE)) return 0;
-        if (stack.is(Items.ORANGE_STAINED_GLASS_PANE)) return 1;
-        if (stack.is(Items.YELLOW_STAINED_GLASS_PANE)) return 2;
-        if (stack.is(Items.GREEN_STAINED_GLASS_PANE)) return 3;
-        if (stack.is(Items.BLUE_STAINED_GLASS_PANE)) return 4;
+        if (stack.is(Items.STAINED_GLASS_PANE.red())) return 0;
+        if (stack.is(Items.STAINED_GLASS_PANE.orange())) return 1;
+        if (stack.is(Items.STAINED_GLASS_PANE.yellow())) return 2;
+        if (stack.is(Items.STAINED_GLASS_PANE.green())) return 3;
+        if (stack.is(Items.STAINED_GLASS_PANE.blue())) return 4;
         return -1;
     }
 
@@ -180,7 +180,7 @@ public final class TerminalSolver {
 
     private static boolean matchesColor(ItemStack stack, String color) {
         if (stack.isEmpty() || stack.hasFoil() || isCompletionMarker(stack)
-                || stack.is(Items.BLACK_STAINED_GLASS_PANE)) return false;
+                || stack.is(Items.STAINED_GLASS_PANE.black())) return false;
         String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().toLowerCase(Locale.ROOT);
         String searchable = name + " " + id.replace('_', ' ');

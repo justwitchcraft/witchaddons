@@ -20,7 +20,7 @@ import java.util.UUID;
 public abstract class PlayerRendererMixin {
 
     @Inject(
-        method = "extractRenderState",
+        method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
         at = @At("TAIL")
     )
     private void onExtractState(Avatar entity, AvatarRenderState state, float tickDelta, CallbackInfo ci) {
@@ -48,7 +48,7 @@ public abstract class PlayerRendererMixin {
     }
 
     @Inject(
-        method = "scale",
+        method = "scale(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V",
         at = @At("TAIL")
     )
     private void onScale(AvatarRenderState state, PoseStack poseStack, CallbackInfo ci) {

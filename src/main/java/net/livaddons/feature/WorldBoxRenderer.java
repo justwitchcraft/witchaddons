@@ -1,6 +1,6 @@
 package net.livaddons.feature;
 
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
@@ -15,14 +15,14 @@ public final class WorldBoxRenderer {
     }
 
     public static void register() {
-        LevelRenderEvents.END_EXTRACTION.register(context -> {
+        LevelExtractionEvents.END_EXTRACTION.register(context -> {
             Minecraft client = Minecraft.getInstance();
             List<RenderBox> boxes = new ArrayList<>();
             boxes.addAll(TerminalWaypoints.collectBoxes(client));
             boxes.addAll(DeviceSolver.getRenderBoxes());
             boxes.addAll(DungeonHighlights.collectBoxes(client));
             boxes.addAll(ThreeByThreeHighlights.collectBoxes(client));
-            try (var ignored = context.levelRenderer().collectPerFrameGizmos()) {
+            try (var ignored = context.levelRenderer().collectPerFrameRenderThreadGizmos()) {
                 for (RenderBox box : boxes) {
                     int rgb = box.color() & 0x00FFFFFF;
                     int stroke = 0xFF000000 | rgb;

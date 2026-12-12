@@ -18,7 +18,7 @@ public abstract class SectionCompilerMixin {
         BlockState state = region.getBlockState(pos);
         if (FeatureSettings.dioriteToGlassEnabled()
                 && (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE))) {
-            return Blocks.GRAY_STAINED_GLASS.defaultBlockState();
+            return Blocks.STAINED_GLASS.gray().defaultBlockState();
         }
         return state;
     }
