@@ -502,7 +502,8 @@ public class LivAddonsScreen extends Screen {
                 row.field.setWidth(fieldWidth);
             } else {
                 row.field.setX(row.x + 80);
-                row.field.setWidth(row.w - 80 - 30);
+                // Leave room for the Remove button on the right (its width plus margins).
+                row.field.setWidth(row.w - 80 - removeButtonWidth() - 12);
             }
             row.field.setY(fieldY);
             row.field.visible = row.y >= viewTop && row.y + row.height <= viewBottom;
