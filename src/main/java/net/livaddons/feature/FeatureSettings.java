@@ -24,7 +24,7 @@ public final class FeatureSettings {
     private static boolean terminalsGuiClearBackground;
     private static int terminalsGuiX = 10;
     private static int terminalsGuiY = 10;
-    private static int guiAccent = 0xFFFFFFFF;
+    private static int guiAccent = 0xFF63B0D9;
     private static int guiHeader = 0xF00E0E0E;
     private static int guiBody = 0xED0A0A0A;
     private static boolean disableFire;
