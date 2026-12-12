@@ -297,7 +297,9 @@ public class LivAddonsScreen extends Screen {
         list.add(module("General", "Copy Chat", "Click chat messages to copy them",
                 FeatureSettings::copyChatEnabled,
                 () -> FeatureSettings.setCopyChatEnabled(!FeatureSettings.copyChatEnabled())));
-        list.add(module("General", "Command Keybinds", "Run commands with your own keys", null, null));
+        list.add(module("General", "Command Keybinds", "Run commands with your own keys",
+                FeatureSettings::commandKeybindsEnabled,
+                () -> FeatureSettings.setCommandKeybindsEnabled(!FeatureSettings.commandKeybindsEnabled())));
         list.add(module("General", "Party Commands", "!commands in party chat",
                 FeatureSettings::partyCommandsEnabled,
                 () -> FeatureSettings.setPartyCommandsEnabled(!FeatureSettings.partyCommandsEnabled())));

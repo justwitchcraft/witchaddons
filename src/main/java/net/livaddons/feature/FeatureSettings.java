@@ -28,6 +28,7 @@ public final class FeatureSettings {
     private static int guiHeader = 0xF00E0E0E;
     private static int guiBody = 0xED0A0A0A;
     private static boolean disableFire;
+    private static boolean commandKeybindsEnabled;
     private static boolean copyChat;
     private static int copyChatMode;
     private static boolean highlights;
@@ -125,6 +126,8 @@ public final class FeatureSettings {
     public static int guiBody() { return guiBody; }
     public static boolean disableFireEnabled() { return disableFire; }
     public static void setDisableFireEnabled(boolean value) { disableFire = value; save(); }
+    public static boolean commandKeybindsEnabled() { return commandKeybindsEnabled; }
+    public static void setCommandKeybindsEnabled(boolean value) { commandKeybindsEnabled = value; save(); }
     public static boolean copyChatEnabled() { return copyChat; }
     public static void setCopyChatEnabled(boolean value) { copyChat = value; save(); }
     public static int copyChatMode() { return copyChatMode; }
@@ -237,6 +240,7 @@ public final class FeatureSettings {
             if (o.has("guiHeader")) guiHeader = o.get("guiHeader").getAsInt();
             if (o.has("guiBody")) guiBody = o.get("guiBody").getAsInt();
             disableFire = bool(o, "disableFire", false);
+            commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
             copyChat = bool(o, "copyChat", false);
             if (o.has("copyChatMode")) copyChatMode = Math.max(0, Math.min(2, o.get("copyChatMode").getAsInt()));
             highlights = bool(o, "highlights", false);
@@ -292,6 +296,7 @@ public final class FeatureSettings {
             o.addProperty("guiHeader", guiHeader);
             o.addProperty("guiBody", guiBody);
             o.addProperty("disableFire", disableFire);
+            o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
             o.addProperty("copyChat", copyChat);
             o.addProperty("copyChatMode", copyChatMode);
             o.addProperty("highlights", highlights);
