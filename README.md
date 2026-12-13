@@ -27,6 +27,7 @@ Open it with `/witchaddons` or `/wa`.
 - **Command Keybinds** — Bind any command to a key.
 - **Auto Sprint** — Automatically sprints for you, with an option to stop sprinting in water.
 - **Party Commands** — Custom party commands (`!w`, `!pt`, `!coords`, `!dice` and more), each one can be toggled.
+- **Item Finder** — Press a key (`O` by default, changeable in the settings) to search every item in your inventory, armor, ender chest and backpacks by name or lore. Click an item to open the page it is stored in.
 - **Storage Overlay** — Shows all your ender chest pages and backpacks in one scrollable overlay when you open storage. Click a page to open it; pages are remembered between sessions.
 
 ## Dungeons

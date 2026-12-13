@@ -70,6 +70,7 @@ public class LivAddonsClient implements ClientModInitializer {
             net.livaddons.feature.terminal.TerminalGui.tick(client);
             net.livaddons.feature.storage.StorageOverlay.tick(client);
             net.livaddons.feature.DoorHighlight.tick(client);
+            net.livaddons.feature.ItemFinder.tick(client);
             if (client.level == null || client.player == null) return;
             net.livaddons.feature.dungeon.DungeonTeam.tick(client);
 

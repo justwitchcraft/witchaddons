@@ -98,11 +98,11 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         return null;
     }
 
-    private static String pageName(int index) {
+    public static String pageName(int index) {
         return index < 9 ? "Ender Chest #" + (index + 1) : "Backpack #" + (index - 9 + 1);
     }
 
-    private static void openPage(int index) {
+    public static void openPage(int index) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection == null) return;
         connection.sendCommand(index >= 9 ? "backpack " + (index - 9 + 1) : "enderchest " + (index + 1));
@@ -209,6 +209,24 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         } catch (Exception e) {
             System.err.println("[WitchAddons] Could not save storage: " + e.getMessage());
         }
+    }
+
+    /**
+     * Records the contents of an open storage menu even when the overlay is turned off, so features such as
+     * Item Finder know what is in each page. Skips menus whose contents have not arrived from the server yet.
+     */
+    public static void track(AbstractContainerScreen<?> screen) {
+        Integer page = storagePage(screen);
+        if (page == null || screen.getMenu().getStateId() == 0) return;
+        loadData();
+        if (!loaded) return;
+        saveContent((ChestMenu) screen.getMenu(), page);
+    }
+
+    /** Saved storage pages: index (0-8 ender chest, 9+ backpacks) to items, null when never opened. */
+    public static Map<Integer, List<ItemStack>> savedPages() {
+        loadData();
+        return java.util.Collections.unmodifiableMap(pages);
     }
 
     public static void tick(Minecraft client) {

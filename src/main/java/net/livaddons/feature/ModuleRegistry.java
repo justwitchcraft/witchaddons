@@ -15,117 +15,123 @@ public final class ModuleRegistry {
     }
 
     private static final List<Module> MODULES = List.of(
-            new Module("General", "Copy Chat", "Click chat messages to copy them",
+            new Module("General", "Copy Chat", "Copy any chat message to your clipboard by clicking it. Choose left click, shift + left click or right click in the settings.",
                     FeatureSettings::copyChatEnabled,
                     () -> FeatureSettings.setCopyChatEnabled(!FeatureSettings.copyChatEnabled())),
-            new Module("General", "Command Keybinds", "Run commands with your own keys",
+            new Module("General", "Command Keybinds", "Bind any command to a key. Pressing the key in-game sends the command, for example /pets or /warp dh.",
                     FeatureSettings::commandKeybindsEnabled,
                     () -> FeatureSettings.setCommandKeybindsEnabled(!FeatureSettings.commandKeybindsEnabled())),
-            new Module("General", "Party Commands", "!commands in party chat",
+            new Module("General", "Party Commands", "Lets party members use !commands in party chat, such as !w (warp), !pt (transfer), !coords and !dice. Each command can be turned on or off.",
                     FeatureSettings::partyCommandsEnabled,
                     () -> FeatureSettings.setPartyCommandsEnabled(!FeatureSettings.partyCommandsEnabled())),
-            new Module("General", "Auto Sprint", "Automatically sprint for you.",
+            new Module("General", "Auto Sprint", "Holds the sprint key for you so you always sprint while walking. Can be turned off in water.",
                     () -> AutoSprint.enabled,
                     () -> {
                         AutoSprint.enabled = !AutoSprint.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("General", "Storage Overlay", "Shows all storage pages in an overlay when opening storage.",
+            new Module("General", "Item Finder", "Press a key (O by default) to open a menu where you can search every item in your inventory, armor, ender chest and backpacks. Click an item to open the place it is stored in.",
+                    () -> ItemFinder.enabled,
+                    () -> {
+                        ItemFinder.enabled = !ItemFinder.enabled;
+                        FeatureSettings.save();
+                    }),
+            new Module("General", "Storage Overlay", "Replaces the Storage, Ender Chest and Backpack menus with one scrollable overlay that shows every page at once, so you can move items between pages without reopening menus.",
                     () -> net.livaddons.feature.storage.StorageOverlay.enabled,
                     () -> {
                         net.livaddons.feature.storage.StorageOverlay.enabled = !net.livaddons.feature.storage.StorageOverlay.enabled;
                         FeatureSettings.save();
                     }),
 
-            new Module("Dungeons", "Highlights", "Highlight entities in dungeons",
+            new Module("Dungeons", "Highlights", "Draws a box around starred mobs in dungeons so they are easy to spot. Color and box style can be changed.",
                     FeatureSettings::highlightsEnabled,
                     () -> FeatureSettings.setHighlightsEnabled(!FeatureSettings.highlightsEnabled())),
-            new Module("Dungeons", "Lava to Water", "Render lava as water",
+            new Module("Dungeons", "Lava to Water", "Renders lava as water so it is easier to see through (helpful in Floor 7 and Master Mode 7).",
                     FeatureSettings::lavaToWaterEnabled,
                     () -> FeatureSettings.setLavaToWaterEnabled(!FeatureSettings.lavaToWaterEnabled())),
-            new Module("Dungeons", "Diorite To Glass", "Replace diorite with glass",
+            new Module("Dungeons", "Diorite To Glass", "Renders diorite and polished diorite as gray glass so you can see through it (helpful in Floor 7 and Master Mode 7).",
                     FeatureSettings::dioriteToGlassEnabled,
                     () -> FeatureSettings.setDioriteToGlassEnabled(!FeatureSettings.dioriteToGlassEnabled())),
-            new Module("Dungeons", "Dungeon Finish Song", "Play a song when the run ends",
+            new Module("Dungeons", "Dungeon Finish Song", "Plays EZ4ENCE when your dungeon run is completed.",
                     FeatureSettings::dungeonFinishSongEnabled,
                     () -> FeatureSettings.setDungeonFinishSongEnabled(!FeatureSettings.dungeonFinishSongEnabled())),
-            new Module("Dungeons", "Leap Alert", "Notify about leaps",
+            new Module("Dungeons", "Leap Alert", "Sends a party chat message saying who you leaped to (and their class) whenever you use Spirit Leap.",
                     FeatureSettings::leapAlertEnabled,
                     () -> FeatureSettings.setLeapAlertEnabled(!FeatureSettings.leapAlertEnabled())),
-            new Module("Dungeons", "Dungeon Map", "Show the dungeon map on screen",
+            new Module("Dungeons", "Dungeon Map", "Shows a dungeon map on your screen. Move it with GUI Positions.",
                     FeatureSettings::dungeonMapEnabled,
                     () -> FeatureSettings.setDungeonMapEnabled(!FeatureSettings.dungeonMapEnabled())),
-            new Module("Dungeons", "Leap Menu", "Custom Leap Menu and leap message",
+            new Module("Dungeons", "Leap Menu", "Replaces the Spirit Leap menu with a custom one that shows teammates' heads and classes, sorted your way, with keybinds for fast leaps and an option to hide players after leaping.",
                     () -> LeapMenu.enabled,
                     () -> {
                         LeapMenu.enabled = !LeapMenu.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("Dungeons", "Door Highlight", "Highlights wither and blood doors and keys in dungeons.",
+            new Module("Dungeons", "Door Highlight", "Highlights wither and blood doors in dungeons (green when your party has the key) and the keys themselves, and alerts you when a key spawns.",
                     () -> DoorHighlight.enabled,
                     () -> {
                         DoorHighlight.enabled = !DoorHighlight.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("Dungeons", "Salvage Overlay", "Highlights salvageable dungeon gear.",
+            new Module("Dungeons", "Salvage Overlay", "Colors the slot background of dungeon gear that can be salvaged, with a separate color for items with 50% stats. Starred items and your worn armor are skipped.",
                     () -> SalvageOverlay.enabled,
                     () -> {
                         SalvageOverlay.enabled = !SalvageOverlay.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("Dungeons", "Room Clear", "Mark cleared rooms",
+            new Module("Dungeons", "Room Clear", "Notifies you when a dungeon room is cleared or completed.",
                     FeatureSettings::roomClearEnabled,
                     () -> FeatureSettings.setRoomClearEnabled(!FeatureSettings.roomClearEnabled())),
 
-            new Module("Floor 7", "Terminal Waypoints", "Waypoints for terminals",
+            new Module("Floor 7", "Terminal Waypoints", "Shows waypoints for the terminals in the Floor 7 boss. A waypoint disappears once its terminal is completed.",
                     FeatureSettings::terminalWaypointsEnabled,
                     () -> FeatureSettings.setTerminalWaypointsEnabled(!FeatureSettings.terminalWaypointsEnabled())),
-            new Module("Floor 7", "Terminal Solver", "Renders solutions for Floor 7 terminals.",
+            new Module("Floor 7", "Terminal Solver", "Solves Floor 7 terminals for you in a clean custom menu: it shows which slots to click and predicts clicks so you can go faster.",
                     FeatureSettings::terminalSolverEnabled,
                     () -> FeatureSettings.setTerminalSolverEnabled(!FeatureSettings.terminalSolverEnabled())),
-            new Module("Floor 7", "Device Solver", "Solve devices",
+            new Module("Floor 7", "Device Solver", "Solves Floor 7 devices: shows the Simon Says button order and the arrow alignment solution.",
                     FeatureSettings::deviceSolverEnabled,
                     () -> FeatureSettings.setDeviceSolverEnabled(!FeatureSettings.deviceSolverEnabled())),
-            new Module("Floor 7", "Melody Alert", "Tell your party when you get melody",
+            new Module("Floor 7", "Melody Alert", "Sends a message to party chat when you open the Melody terminal, so your team knows you are on it.",
                     FeatureSettings::melodyAlertEnabled,
                     () -> FeatureSettings.setMelodyAlertEnabled(!FeatureSettings.melodyAlertEnabled())),
-            new Module("Floor 7", "Terminals GUI", "Custom terminal interface",
+            new Module("Floor 7", "Terminals GUI", "Shows a HUD with how many terminals are done in each phase of the Floor 7 boss. Move it with GUI Positions.",
                     FeatureSettings::terminalsGuiEnabled,
                     () -> FeatureSettings.setTerminalsGuiEnabled(!FeatureSettings.terminalsGuiEnabled())),
-            new Module("Floor 7", "3x3 Highlights", "Highlight the 3x3 device",
+            new Module("Floor 7", "3x3 Highlights", "Highlights the blocks that need to be broken during Necron's phase.",
                     FeatureSettings::threeByThreeHighlightsEnabled,
                     () -> FeatureSettings.setThreeByThreeHighlightsEnabled(
                             !FeatureSettings.threeByThreeHighlightsEnabled())),
 
-            new Module("Render", "Disable Fire", "Hide the burning overlay",
+            new Module("Render", "Disable Fire", "Hides the fire overlay that covers your screen while you are burning.",
                     FeatureSettings::disableFireEnabled,
                     () -> FeatureSettings.setDisableFireEnabled(!FeatureSettings.disableFireEnabled())),
-            new Module("Render", "Etherwarp", "Provides configurable visual feedback for Etherwarp.",
+            new Module("Render", "Etherwarp", "Shows a box where Etherwarp will take you while you hold an etherwarp item and sneak. Green means the warp will work, red means it will fail.",
                     () -> Etherwarp.enabled,
                     () -> {
                         Etherwarp.enabled = !Etherwarp.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("Render", "Animations", "Allows you to modify your hand view-model",
+            new Module("Render", "Animations", "Changes how your held item looks: size, position, rotation and swing speed. You can also turn off the swing, equip and hand-sway animations.",
                     () -> Animations.enabled,
                     () -> Animations.setEnabled(!Animations.enabled)),
 
-            new Module("Misc", "Click GUI", "Colors of HUD elements", null, null),
-            new Module("Misc", "GUI Positions", "Move HUD elements", null, null),
-            new Module("Misc", "Time Changer", "Changes the world time.",
+            new Module("Misc", "Click GUI", "Settings for this menu, such as the accent color.", null, null),
+            new Module("Misc", "GUI Positions", "Move HUD elements such as the Dungeon Map and Terminals GUI.", null, null),
+            new Module("Misc", "Time Changer", "Changes the time of day you see in the sky (Day, Night, Sunset, your real time or a custom time). It only changes what you see, not the server time.",
                     () -> TimeChanger.enabled,
                     () -> {
                         TimeChanger.enabled = !TimeChanger.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("Misc", "Particles", "Choose which particles are shown.",
+            new Module("Misc", "Particles", "Lists every particle in the game so you can turn off the ones you do not want, or hide all particles at once.",
                     () -> Particles.enabled,
                     () -> {
                         Particles.enabled = !Particles.enabled;
                         FeatureSettings.save();
                     }),
 
-            new Module("Cosmetics", "Cosmetics", "Custom nickname and gradient",
+            new Module("Cosmetics", "Cosmetics", "Set a custom nickname with a color gradient, bold, italic and size. Other WitchAddons users see it above your head and in chat.",
                     () -> PlayerDataManager.getInstance().areCosmeticsVisible(),
                     () -> PlayerDataManager.getInstance().setCosmeticsVisible(
                             !PlayerDataManager.getInstance().areCosmeticsVisible()))

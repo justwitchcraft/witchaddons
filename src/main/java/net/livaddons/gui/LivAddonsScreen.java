@@ -390,6 +390,9 @@ public class LivAddonsScreen extends Screen {
                         .describe("The world time in ticks."), () -> net.livaddons.feature.TimeChanger.mode == 7));
             }
             case "Particles" -> addParticleWidgets(list);
+            case "Item Finder" -> list.add(new Widgets.Keybind("Keybind", () -> net.livaddons.feature.ItemFinder.key,
+                    v -> { net.livaddons.feature.ItemFinder.key = v; save(); })
+                    .describe("The key that opens the Item Finder."));
             case "Door Highlight" -> addDoorHighlightWidgets(list);
             case "Salvage Overlay" -> {
                 list.add(argbPicker("Highlight Color", () -> net.livaddons.feature.SalvageOverlay.highlightColor,
