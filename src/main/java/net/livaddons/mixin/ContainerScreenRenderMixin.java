@@ -1,6 +1,8 @@
 package net.livaddons.mixin;
 
+import net.livaddons.feature.SalvageOverlay;
 import net.livaddons.feature.overlay.ContainerOverlays;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,5 +18,11 @@ public abstract class ContainerScreenRenderMixin {
         if (ContainerOverlays.render((AbstractContainerScreen<?>) (Object) this, graphics, mouseX, mouseY, delta)) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "extractSlot", at = @At("HEAD"))
+    private void witchaddons$slotBackground(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY,
+                                            CallbackInfo ci) {
+        SalvageOverlay.renderSlot(graphics, slot);
     }
 }

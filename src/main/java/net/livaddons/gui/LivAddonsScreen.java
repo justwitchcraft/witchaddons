@@ -376,6 +376,12 @@ public class LivAddonsScreen extends Screen {
                     FeatureSettings::setMelodyAlertMessage, 100).describe("Sent to party chat when you get melody."));
             case "Animations" -> addAnimationWidgets(list);
             case "Leap Menu" -> addLeapMenuWidgets(list);
+            case "Salvage Overlay" -> {
+                list.add(argbPicker("Highlight Color", () -> net.livaddons.feature.SalvageOverlay.highlightColor,
+                        v -> net.livaddons.feature.SalvageOverlay.highlightColor = v));
+                list.add(argbPicker("50% stats Color", () -> net.livaddons.feature.SalvageOverlay.base50Color,
+                        v -> net.livaddons.feature.SalvageOverlay.base50Color = v));
+            }
             case "Terminal Solver" -> addTerminalWidgets(list);
             case "Storage Overlay" -> addStorageWidgets(list);
             case "Terminals GUI" -> list.add(new Widgets.Toggle("Clear Background",

@@ -55,6 +55,12 @@ public final class ModuleRegistry {
                         LeapMenu.enabled = !LeapMenu.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Dungeons", "Salvage Overlay", "Highlights salvageable dungeon gear.",
+                    () -> SalvageOverlay.enabled,
+                    () -> {
+                        SalvageOverlay.enabled = !SalvageOverlay.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Dungeons", "Room Clear", "Mark cleared rooms",
                     FeatureSettings::roomClearEnabled,
                     () -> FeatureSettings.setRoomClearEnabled(!FeatureSettings.roomClearEnabled())),
