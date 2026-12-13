@@ -250,6 +250,7 @@ public final class FeatureSettings {
             TimeChanger.load(o);
             Particles.load(o);
             ItemFinder.load(o);
+            BetterPartyFinder.load(o);
             commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
             copyChat = bool(o, "copyChat", false);
             if (o.has("copyChatMode")) copyChatMode = Math.max(0, Math.min(2, o.get("copyChatMode").getAsInt()));
@@ -317,6 +318,7 @@ public final class FeatureSettings {
             TimeChanger.save(o);
             Particles.save(o);
             ItemFinder.save(o);
+            BetterPartyFinder.save(o);
             o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
             o.addProperty("copyChat", copyChat);
             o.addProperty("copyChatMode", copyChatMode);

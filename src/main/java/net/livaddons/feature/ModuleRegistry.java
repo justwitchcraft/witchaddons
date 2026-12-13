@@ -67,6 +67,12 @@ public final class ModuleRegistry {
                         LeapMenu.enabled = !LeapMenu.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Dungeons", "Better Party Finder", "Shows a player's dungeon stats (Catacombs level, secrets, classes, PBs, magical power) when they join your party through the Party Finder, with a click-to-kick line. Can also auto-kick players who don't meet your requirements.",
+                    () -> BetterPartyFinder.enabled,
+                    () -> {
+                        BetterPartyFinder.enabled = !BetterPartyFinder.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Dungeons", "Door Highlight", "Highlights wither and blood doors in dungeons (green when your party has the key) and the keys themselves, and alerts you when a key spawns.",
                     () -> DoorHighlight.enabled,
                     () -> {

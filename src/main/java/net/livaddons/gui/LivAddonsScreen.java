@@ -394,6 +394,7 @@ public class LivAddonsScreen extends Screen {
                     v -> { net.livaddons.feature.ItemFinder.key = v; save(); })
                     .describe("The key that opens the Item Finder."));
             case "Door Highlight" -> addDoorHighlightWidgets(list);
+            case "Better Party Finder" -> addPartyFinderWidgets(list);
             case "Salvage Overlay" -> {
                 list.add(argbPicker("Highlight Color", () -> net.livaddons.feature.SalvageOverlay.highlightColor,
                         v -> net.livaddons.feature.SalvageOverlay.highlightColor = v));
@@ -550,6 +551,47 @@ public class LivAddonsScreen extends Screen {
                 v -> net.livaddons.feature.DoorHighlight.witherColor = v));
         list.add(argbPicker("Blood Color", () -> net.livaddons.feature.DoorHighlight.bloodColor,
                 v -> net.livaddons.feature.DoorHighlight.bloodColor = v));
+    }
+
+    private void addPartyFinderWidgets(List<Widgets.Widget> list) {
+        java.util.function.BooleanSupplier autoKick = () -> net.livaddons.feature.BetterPartyFinder.autoKickToggle;
+        list.add(new Widgets.Toggle("Stats display", () -> net.livaddons.feature.BetterPartyFinder.statsDisplay,
+                v -> { net.livaddons.feature.BetterPartyFinder.statsDisplay = v; save(); })
+                .describe("Displays stats of players who join your party"));
+        list.add(showIf(new Widgets.Toggle("Send Kick Line", () -> net.livaddons.feature.BetterPartyFinder.sendKickLine,
+                v -> { net.livaddons.feature.BetterPartyFinder.sendKickLine = v; save(); })
+                .describe("Sends a line in party chat to kick a player."), () -> net.livaddons.feature.BetterPartyFinder.statsDisplay));
+        list.add(new Widgets.Toggle("Auto Kick", autoKick,
+                v -> { net.livaddons.feature.BetterPartyFinder.autoKickToggle = v; save(); })
+                .describe("Automatically kicks players who don't meet requirements."));
+        list.add(showIf(new Widgets.Dropdown("Floor", net.livaddons.feature.BetterPartyFinder.FLOORS,
+                () -> net.livaddons.feature.BetterPartyFinder.floor,
+                v -> { net.livaddons.feature.BetterPartyFinder.floor = v; save(); })
+                .describe("Determines which floor to check pb."), autoKick));
+        list.add(showIf(new Widgets.Toggle("Master Mode", () -> net.livaddons.feature.BetterPartyFinder.mmToggle,
+                v -> { net.livaddons.feature.BetterPartyFinder.mmToggle = v; save(); })
+                .describe("Use master mode times"), autoKick));
+        list.add(showIf(new Widgets.Toggle("Inform Kicked", () -> net.livaddons.feature.BetterPartyFinder.informKicked,
+                v -> { net.livaddons.feature.BetterPartyFinder.informKicked = v; save(); })
+                .describe("Informs the player why they were kicked."), autoKick));
+        list.add(showIf(new Widgets.Slider("Minimum PB", () -> net.livaddons.feature.BetterPartyFinder.maximumSeconds,
+                v -> { net.livaddons.feature.BetterPartyFinder.maximumSeconds = Math.round(v / 5f) * 5; save(); }, 60, 480, "s")
+                .describe("Minimum amount of seconds before kicking."), autoKick));
+        list.add(showIf(new Widgets.Slider("Minimum Secrets", () -> net.livaddons.feature.BetterPartyFinder.secretsMin,
+                v -> { net.livaddons.feature.BetterPartyFinder.secretsMin = v; save(); }, 0, 200, "k")
+                .describe("Secret minimum in thousands for kicking."), autoKick));
+        list.add(showIf(new Widgets.Slider("Magical Power", () -> net.livaddons.feature.BetterPartyFinder.magicalPowerReq,
+                v -> { net.livaddons.feature.BetterPartyFinder.magicalPowerReq = Math.round(v / 20f) * 20; save(); }, 0, 2000, "")
+                .describe("Magical power minimum for kicking."), autoKick));
+        list.add(showIf(new Widgets.Toggle("Api Off Kick", () -> net.livaddons.feature.BetterPartyFinder.apiOffKick,
+                v -> { net.livaddons.feature.BetterPartyFinder.apiOffKick = v; save(); })
+                .describe("Kicks if the player's api is off. If this setting is disabled, it will ignore the item check when players have api disabled."), autoKick));
+        list.add(showIf(new Widgets.Toggle("Kick Cache", () -> net.livaddons.feature.BetterPartyFinder.kickCache,
+                v -> { net.livaddons.feature.BetterPartyFinder.kickCache = v; save(); })
+                .describe("Caches kicked players to automatically kick when they attempt to rejoin."), autoKick));
+        list.add(showIf(new Widgets.Button("Clear Cache", net.livaddons.feature.BetterPartyFinder::clearCache)
+                .describe("Clears the kick list cache."),
+                () -> net.livaddons.feature.BetterPartyFinder.autoKickToggle && net.livaddons.feature.BetterPartyFinder.kickCache));
     }
 
     /** Color picker for an ARGB setting that keeps the existing alpha. */

@@ -38,6 +38,7 @@ Open it with `/witchaddons` or `/wa`.
 - **Leap Alert** — Send a chat message whenever you leap to another player.
 - **Leap Menu** — Custom Spirit Leap menu (2x2 grid or wheel) with player heads and classes, sorting options, leap keybinds, a leap announcement in party chat and an option to hide players right after leaping.
 - **Dungeon Map** — Built-in dungeon map (ported from Odin).
+- **Better Party Finder** — Shows the stats of players who join your party through the Party Finder (Catacombs level, secrets, class levels, floor PBs, magical power) with a click-to-kick line, plus optional auto-kick by PB, secrets and magical power (ported from Odin).
 - **Door Highlight** — Highlights wither and blood doors (green when your party has the key) and the keys themselves, with an alert when a key spawns (ported from Odin).
 - **Salvage Overlay** — Highlights salvageable dungeon gear in your inventory and containers, with a separate color for 50% stat items. Starred items and equipped armor are skipped.
 - **Room Clear** — Notify when a room is cleared or completed (ported from Odin).
