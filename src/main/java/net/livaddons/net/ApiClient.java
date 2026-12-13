@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 public class ApiClient {
-    private static final String API_BASE_URL = "https://livaddons.rape.ink";
+    private static final String API_BASE_URL = "https://cosmetics.sly.moe";
     private static final Gson GSON = new Gson();
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
