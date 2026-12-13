@@ -244,6 +244,7 @@ public final class FeatureSettings {
             net.livaddons.feature.terminal.TerminalGui.load(o);
             net.livaddons.feature.storage.StorageOverlay.load(o);
             SalvageOverlay.load(o);
+            AutoSprint.load(o);
             commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
             copyChat = bool(o, "copyChat", false);
             if (o.has("copyChatMode")) copyChatMode = Math.max(0, Math.min(2, o.get("copyChatMode").getAsInt()));
@@ -305,6 +306,7 @@ public final class FeatureSettings {
             net.livaddons.feature.terminal.TerminalGui.save(o);
             net.livaddons.feature.storage.StorageOverlay.save(o);
             SalvageOverlay.save(o);
+            AutoSprint.save(o);
             o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
             o.addProperty("copyChat", copyChat);
             o.addProperty("copyChatMode", copyChatMode);

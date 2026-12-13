@@ -25,6 +25,7 @@ Open it with `/witchaddons` or `/wa`.
 ## General
 - **Copy Chat** — Copy messages directly from chat (left click, shift + left click or right click).
 - **Command Keybinds** — Bind any command to a key.
+- **Auto Sprint** — Automatically sprints for you, with an option to stop sprinting in water.
 - **Party Commands** — Custom party commands (`!w`, `!pt`, `!coords`, `!dice` and more), each one can be toggled.
 - **Storage Overlay** — Shows all your ender chest pages and backpacks in one scrollable overlay when you open storage. Click a page to open it; pages are remembered between sessions.
 

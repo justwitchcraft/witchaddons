@@ -24,6 +24,12 @@ public final class ModuleRegistry {
             new Module("General", "Party Commands", "!commands in party chat",
                     FeatureSettings::partyCommandsEnabled,
                     () -> FeatureSettings.setPartyCommandsEnabled(!FeatureSettings.partyCommandsEnabled())),
+            new Module("General", "Auto Sprint", "Automatically sprint for you.",
+                    () -> AutoSprint.enabled,
+                    () -> {
+                        AutoSprint.enabled = !AutoSprint.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("General", "Storage Overlay", "Shows all storage pages in an overlay when opening storage.",
                     () -> net.livaddons.feature.storage.StorageOverlay.enabled,
                     () -> {

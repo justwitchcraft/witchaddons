@@ -376,6 +376,10 @@ public class LivAddonsScreen extends Screen {
                     FeatureSettings::setMelodyAlertMessage, 100).describe("Sent to party chat when you get melody."));
             case "Animations" -> addAnimationWidgets(list);
             case "Leap Menu" -> addLeapMenuWidgets(list);
+            case "Auto Sprint" -> list.add(new Widgets.Toggle("Disable In Water",
+                    () -> net.livaddons.feature.AutoSprint.disableInWater,
+                    v -> { net.livaddons.feature.AutoSprint.disableInWater = v; save(); })
+                    .describe("Stops sprinting while you are in water."));
             case "Salvage Overlay" -> {
                 list.add(argbPicker("Highlight Color", () -> net.livaddons.feature.SalvageOverlay.highlightColor,
                         v -> net.livaddons.feature.SalvageOverlay.highlightColor = v));
