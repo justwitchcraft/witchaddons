@@ -390,6 +390,20 @@ public class LivAddonsScreen extends Screen {
                         .describe("The world time in ticks."), () -> net.livaddons.feature.TimeChanger.mode == 7));
             }
             case "Particles" -> addParticleWidgets(list);
+            case "Device Solver" -> {
+                list.add(new Widgets.Toggle("Solve Simon Says", () -> net.livaddons.feature.device.Devices.solveSimonSays,
+                        v -> { net.livaddons.feature.device.Devices.solveSimonSays = v; save(); })
+                        .describe("Highlights the next button to click green and the one after it yellow. Only counts buttons you press yourself."));
+                list.add(new Widgets.Toggle("Solve Lights On", () -> net.livaddons.feature.device.Devices.solveLightsOn,
+                        v -> { net.livaddons.feature.device.Devices.solveLightsOn = v; save(); })
+                        .describe("Highlights the levers that still need to be flipped."));
+                list.add(new Widgets.Toggle("Solve Arrow Align", () -> net.livaddons.feature.device.Devices.solveArrowAlign,
+                        v -> { net.livaddons.feature.device.Devices.solveArrowAlign = v; save(); })
+                        .describe("Shows how many times to click each item frame. Command: /wa dungeons device arrow-align solve"));
+                list.add(new Widgets.Toggle("Solve Target Practice", () -> net.livaddons.feature.device.Devices.solveTargetPractice,
+                        v -> { net.livaddons.feature.device.Devices.solveTargetPractice = v; save(); })
+                        .describe("Highlights the targets that were already hit."));
+            }
             case "Auto Meow" -> {
                 list.add(new Widgets.TextField("Message", () -> net.livaddons.feature.AutoMeow.message,
                         v -> { net.livaddons.feature.AutoMeow.message = v; save(); }, 100)

@@ -252,6 +252,7 @@ public final class FeatureSettings {
             ItemFinder.load(o);
             LeapAlert.load(o);
             AutoMeow.load(o);
+            net.livaddons.feature.device.Devices.load(o);
             BetterPartyFinder.load(o);
             commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
             copyChat = bool(o, "copyChat", false);
@@ -322,6 +323,7 @@ public final class FeatureSettings {
             ItemFinder.save(o);
             LeapAlert.save(o);
             AutoMeow.save(o);
+            net.livaddons.feature.device.Devices.save(o);
             BetterPartyFinder.save(o);
             o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
             o.addProperty("copyChat", copyChat);

@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +18,6 @@ public final class WorldBoxRenderer {
             Minecraft client = Minecraft.getInstance();
             List<RenderBox> boxes = new ArrayList<>();
             boxes.addAll(TerminalWaypoints.collectBoxes(client));
-            boxes.addAll(DeviceSolver.getRenderBoxes());
             boxes.addAll(DungeonHighlights.collectBoxes(client));
             boxes.addAll(ThreeByThreeHighlights.collectBoxes(client));
             boxes.addAll(Etherwarp.collectBoxes(client));
@@ -39,10 +37,14 @@ public final class WorldBoxRenderer {
                     var properties = Gizmos.cuboid(box.bounds(), style);
                     if (box.throughWalls()) properties.setAlwaysOnTop();
                 }
-                for (RenderLabel label : DeviceSolver.getRenderLabels()) {
-                    Vec3 position = Vec3.atCenterOf(label.position());
-                    Gizmos.billboardText(label.text(), position,
-                            TextGizmo.Style.forColorAndCentered(label.color()).withScale(1.2f));
+                for (net.livaddons.feature.device.Devices.Box box : net.livaddons.feature.device.Devices.collectBoxes()) {
+                    int argb = (Math.round(box.alpha() * 255f) << 24) | box.rgb();
+                    GizmoStyle style = box.filled() ? GizmoStyle.fill(argb) : GizmoStyle.stroke(argb, box.lineWidth());
+                    var properties = Gizmos.cuboid(box.box(), style);
+                    if (box.throughWalls()) properties.setAlwaysOnTop();
+                }
+                for (net.livaddons.feature.device.Devices.Text text : net.livaddons.feature.device.Devices.collectTexts()) {
+                    Gizmos.billboardText(text.text(), text.position(), TextGizmo.Style.forColorAndCentered(text.color()));
                 }
             }
         });

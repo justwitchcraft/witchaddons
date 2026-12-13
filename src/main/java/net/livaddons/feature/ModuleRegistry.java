@@ -95,7 +95,7 @@ public final class ModuleRegistry {
             new Module("Floor 7", "Terminal Solver", "Solves Floor 7 terminals for you in a clean custom menu: it shows which slots to click and predicts clicks so you can go faster.",
                     FeatureSettings::terminalSolverEnabled,
                     () -> FeatureSettings.setTerminalSolverEnabled(!FeatureSettings.terminalSolverEnabled())),
-            new Module("Floor 7", "Device Solver", "Solves Floor 7 devices: shows the Simon Says button order and the arrow alignment solution.",
+            new Module("Floor 7", "Device Solver", "Solves the Floor 7 devices: highlights the next Simon Says buttons, shows how many clicks each Arrow Align frame needs, marks the levers left in Lights On and the targets already hit in Target Practice. Each solver can be turned off.",
                     FeatureSettings::deviceSolverEnabled,
                     () -> FeatureSettings.setDeviceSolverEnabled(!FeatureSettings.deviceSolverEnabled())),
             new Module("Floor 7", "Melody Alert", "Sends a message to party chat when you open the Melody terminal, so your team knows you are on it.",

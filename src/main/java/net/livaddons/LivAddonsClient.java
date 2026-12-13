@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.livaddons.data.PlayerDataManager;
 import net.livaddons.gui.LivAddonsScreen;
 import net.livaddons.feature.TerminalWaypoints;
-import net.livaddons.feature.DeviceSolver;
 import net.livaddons.feature.WorldBoxRenderer;
 import net.livaddons.feature.MelodyAlert;
 import net.livaddons.feature.FeatureSettings;
@@ -42,6 +41,7 @@ public class LivAddonsClient implements ClientModInitializer {
         net.livaddons.feature.DoorHighlight.init();
         net.livaddons.feature.PartyTracker.init();
         net.livaddons.feature.AutoMeow.init();
+        net.livaddons.feature.device.Devices.init();
         net.livaddons.feature.BetterPartyFinder.init();
         ClientSendMessageEvents.MODIFY_CHAT.register(PartyCommands::replaceEmotes);
         ClientSendMessageEvents.MODIFY_COMMAND.register(command -> {
@@ -80,7 +80,6 @@ public class LivAddonsClient implements ClientModInitializer {
             net.livaddons.feature.dungeon.DungeonTeam.tick(client);
 
             PlayerDataManager.getInstance().requestCosmeticDirectory();
-            DeviceSolver.tick(client);
             LavaToWater.tick(client);
             DioriteToGlass.tick(client);
             PartyCommands.tick(client);

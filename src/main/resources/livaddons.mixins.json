@@ -28,7 +28,8 @@
     "AtmosphericFogTimeMixin",
     "AttributeTrackSamplerTimeMixin",
     "ParticleEngineMixin",
-    "ClientLevelParticlesMixin"
+    "ClientLevelParticlesMixin",
+    "ClientLevelBlockUpdateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

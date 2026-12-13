@@ -46,6 +46,7 @@ Open it with `/witchaddons` or `/wa`.
 ## Floor 7
 - **Terminal Waypoints** — Display waypoints for terminals. Waypoints disappear after the terminal is completed.
 - **Terminal Solver** — Replaces terminal windows with a clean custom menu that shows only the solution. Supports Red-Green, Colors, Starts-With, Rubix, Numbers and Melody, with click prediction, first-click delay, drop-key clicking and fully customizable colors.
+- **Device Solver** — Solves the Floor 7 devices: Simon Says, Arrow Align, Lights On and Target Practice, each with its own toggle (ported from Skyblocker, LGPL-3.0).
 - **Melody Alert** — Automatically send a party chat message when opening the Melody terminal.
 - **Terminals GUI** — Display the current terminal progress for each phase.
 - **3x3 Highlights** — Highlight the blocks that need to be broken during Necron's phase.
