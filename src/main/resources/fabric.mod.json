@@ -8,9 +8,9 @@
     "Liv"
   ],
   "contact": {
-    "homepage": "https://github.com/justlivvu/livaddons",
-    "sources": "https://github.com/justlivvu/livaddons",
-    "issues": "https://github.com/justlivvu/livaddons/issues"
+    "homepage": "https://github.com/justwitchcraft/witchaddons",
+    "sources": "https://github.com/justwitchcraft/witchaddons",
+    "issues": "https://github.com/justwitchcraft/witchaddons/issues"
   },
   "license": "MIT",
   "icon": "assets/livaddons/icon.webp",
