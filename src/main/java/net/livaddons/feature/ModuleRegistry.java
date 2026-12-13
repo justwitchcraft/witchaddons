@@ -55,7 +55,7 @@ public final class ModuleRegistry {
             new Module("Dungeons", "Dungeon Finish Song", "Plays EZ4ENCE when your dungeon run is completed.",
                     FeatureSettings::dungeonFinishSongEnabled,
                     () -> FeatureSettings.setDungeonFinishSongEnabled(!FeatureSettings.dungeonFinishSongEnabled())),
-            new Module("Dungeons", "Leap Alert", "Sends a party chat message saying who you leaped to (and their class) whenever you use Spirit Leap.",
+            new Module("Dungeons", "Leap Alert", "Sends a party chat message saying who you leaped to (and their class) whenever you use Spirit Leap. The message can be changed in the settings.",
                     FeatureSettings::leapAlertEnabled,
                     () -> FeatureSettings.setLeapAlertEnabled(!FeatureSettings.leapAlertEnabled())),
             new Module("Dungeons", "Dungeon Map", "Shows a dungeon map on your screen. Move it with GUI Positions.",

@@ -35,7 +35,7 @@ Open it with `/witchaddons` or `/wa`.
 - **Lava to Water** — Replace lava textures with water (helpful in Floor 7 and Master Mode 7).
 - **Diorite to Glass** — Replace Diorite and Polished Diorite textures with gray glass (helpful in Floor 7 and Master Mode 7).
 - **Dungeon Finish Song** — Play **EZ4ENCE** when a dungeon is completed.
-- **Leap Alert** — Send a chat message whenever you leap to another player.
+- **Leap Alert** — Send a party chat message whenever you leap to another player. The message is customizable, with `{name}` and `{class}` placeholders.
 - **Leap Menu** — Custom Spirit Leap menu (2x2 grid or wheel) with player heads and classes, sorting options, leap keybinds, a leap announcement in party chat and an option to hide players right after leaping.
 - **Dungeon Map** — Built-in dungeon map (ported from Odin).
 - **Better Party Finder** — Shows the stats of players who join your party through the Party Finder (Catacombs level, secrets, class levels, floor PBs, magical power) with a click-to-kick line, plus optional auto-kick by PB, secrets and magical power (ported from Odin).

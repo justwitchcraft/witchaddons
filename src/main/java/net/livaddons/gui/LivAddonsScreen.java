@@ -390,6 +390,9 @@ public class LivAddonsScreen extends Screen {
                         .describe("The world time in ticks."), () -> net.livaddons.feature.TimeChanger.mode == 7));
             }
             case "Particles" -> addParticleWidgets(list);
+            case "Leap Alert" -> list.add(new Widgets.TextField("Message", () -> net.livaddons.feature.LeapAlert.message,
+                    v -> { net.livaddons.feature.LeapAlert.message = v; save(); }, 100)
+                    .describe("Party chat message sent when you leap. {name} = player, {class} = their class."));
             case "Item Finder" -> list.add(new Widgets.Keybind("Keybind", () -> net.livaddons.feature.ItemFinder.key,
                     v -> { net.livaddons.feature.ItemFinder.key = v; save(); })
                     .describe("The key that opens the Item Finder."));

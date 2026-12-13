@@ -1,5 +1,6 @@
 package net.livaddons.feature;
 
+import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -14,6 +15,8 @@ public final class LeapAlert {
     private static final Pattern DUNGEON_CLASS = Pattern.compile(
             "\\((Healer|Archer|Tank|Mage|Berserk(?:er)?)(?:\\s+[IVXLCDM]+)?\\)",
             Pattern.CASE_INSENSITIVE);
+    public static final String DEFAULT_MESSAGE = "Leaped to {name} ({class})";
+    public static String message = DEFAULT_MESSAGE;
     private static Pending pending;
     private static long tick;
     private static String lastPlayer = "";
@@ -70,8 +73,19 @@ public final class LeapAlert {
 
     private static void sendAlert(Minecraft client, String username, String dungeonClass) {
         if (client.player != null && client.player.connection != null) {
-            client.player.connection.sendCommand("pc Leaped to " + username + " (" + dungeonClass + ")");
+            String text = (message == null || message.isBlank() ? DEFAULT_MESSAGE : message)
+                    .replace("{name}", username).replace("{class}", dungeonClass);
+            client.player.connection.sendCommand("pc " + text);
         }
+    }
+
+    static void load(JsonObject root) {
+        if (root.has("leapAlertMessage") && root.get("leapAlertMessage").isJsonPrimitive())
+            message = root.get("leapAlertMessage").getAsString();
+    }
+
+    static void save(JsonObject root) {
+        root.addProperty("leapAlertMessage", message);
     }
 
     private record Pending(String username, long nextAttempt, int attemptsLeft) { }
