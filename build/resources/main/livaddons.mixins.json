@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "package": "net.livaddons.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "client": [
+    "AvatarRenderStateMixin",
+    "PlayerRendererMixin",
+    "PlayerNametagMixin",
+    "ChatComponentMixin",
+    "ChatScreenMixin",
+    "ItemStackMixin",
+    "PlayerTabOverlayMixin"
+    ,"ArmorStandWaypointMixin",
+    "AbstractContainerScreenAccessor",
+    "ScreenEffectRendererMixin"
+    ,"FluidRendererMixin",
+    "SodiumFluidRendererMixin",
+    "ClientPacketListenerMapMixin",
+    "SectionCompilerMixin",
+    "SodiumChunkBuilderMixin",
+    "ItemInHandRendererMixin",
+    "LivingEntitySwingMixin",
+    "ContainerScreenRenderMixin",
+    "EntityRenderHideMixin",
+    "LocalPlayerAccessor",
+    "SkyRendererTimeMixin",
+    "AtmosphericFogTimeMixin",
+    "AttributeTrackSamplerTimeMixin",
+    "ParticleEngineMixin",
+    "ClientLevelParticlesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
