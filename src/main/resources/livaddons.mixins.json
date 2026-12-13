@@ -27,7 +27,8 @@
     "SkyRendererTimeMixin",
     "AtmosphericFogTimeMixin",
     "AttributeTrackSamplerTimeMixin",
-    "ParticleEngineMixin"
+    "ParticleEngineMixin",
+    "ClientLevelParticlesMixin"
   ],
   "injectors": {
     "defaultRequire": 1
