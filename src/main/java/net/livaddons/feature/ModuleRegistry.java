@@ -61,6 +61,12 @@ public final class ModuleRegistry {
                         LeapMenu.enabled = !LeapMenu.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Dungeons", "Door Highlight", "Highlights wither and blood doors and keys in dungeons.",
+                    () -> DoorHighlight.enabled,
+                    () -> {
+                        DoorHighlight.enabled = !DoorHighlight.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Dungeons", "Salvage Overlay", "Highlights salvageable dungeon gear.",
                     () -> SalvageOverlay.enabled,
                     () -> {
@@ -94,6 +100,12 @@ public final class ModuleRegistry {
             new Module("Render", "Disable Fire", "Hide the burning overlay",
                     FeatureSettings::disableFireEnabled,
                     () -> FeatureSettings.setDisableFireEnabled(!FeatureSettings.disableFireEnabled())),
+            new Module("Render", "Etherwarp", "Provides configurable visual feedback for Etherwarp.",
+                    () -> Etherwarp.enabled,
+                    () -> {
+                        Etherwarp.enabled = !Etherwarp.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Render", "Animations", "Allows you to modify your hand view-model",
                     () -> Animations.enabled,
                     () -> Animations.setEnabled(!Animations.enabled)),

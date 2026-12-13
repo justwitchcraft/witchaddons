@@ -380,6 +380,8 @@ public class LivAddonsScreen extends Screen {
                     () -> net.livaddons.feature.AutoSprint.disableInWater,
                     v -> { net.livaddons.feature.AutoSprint.disableInWater = v; save(); })
                     .describe("Stops sprinting while you are in water."));
+            case "Etherwarp" -> addEtherwarpWidgets(list);
+            case "Door Highlight" -> addDoorHighlightWidgets(list);
             case "Salvage Overlay" -> {
                 list.add(argbPicker("Highlight Color", () -> net.livaddons.feature.SalvageOverlay.highlightColor,
                         v -> net.livaddons.feature.SalvageOverlay.highlightColor = v));
@@ -479,6 +481,47 @@ public class LivAddonsScreen extends Screen {
                 v -> { LeapMenu.hideAfterLeap = v; save(); }).describe("Hides players for a certain amount of time after you leap"));
         list.add(showIf(new Widgets.DecimalSlider("Hide Time", () -> LeapMenu.hideTime,
                 v -> { LeapMenu.hideTime = v; save(); }, 0.5, 5.0, 0.1), () -> LeapMenu.hideAfterLeap));
+    }
+
+    private void addEtherwarpWidgets(List<Widgets.Widget> list) {
+        java.util.function.BooleanSupplier show = () -> net.livaddons.feature.Etherwarp.showGuess;
+        list.add(new Widgets.Toggle("Show Guess", () -> net.livaddons.feature.Etherwarp.showGuess,
+                v -> { net.livaddons.feature.Etherwarp.showGuess = v; save(); })
+                .describe("Shows where Etherwarp will take you."));
+        list.add(showIf(argbPicker("Success Color", () -> net.livaddons.feature.Etherwarp.successColor,
+                v -> net.livaddons.feature.Etherwarp.successColor = v), show));
+        list.add(showIf(new Widgets.Toggle("Show when failed", () -> net.livaddons.feature.Etherwarp.showFail,
+                v -> { net.livaddons.feature.Etherwarp.showFail = v; save(); })
+                .describe("Shows the box even when the guess failed."), show));
+        list.add(showIf(argbPicker("Fail Color", () -> net.livaddons.feature.Etherwarp.failColor,
+                v -> net.livaddons.feature.Etherwarp.failColor = v),
+                () -> net.livaddons.feature.Etherwarp.showGuess && net.livaddons.feature.Etherwarp.showFail));
+        list.add(showIf(new Widgets.Dropdown("Box Style", new String[]{"Filled", "Outline", "Filled Outline"},
+                () -> net.livaddons.feature.Etherwarp.boxStyle,
+                v -> { net.livaddons.feature.Etherwarp.boxStyle = v; save(); }), show));
+        list.add(showIf(new Widgets.Toggle("Use Server Position", () -> net.livaddons.feature.Etherwarp.useServerPosition,
+                v -> { net.livaddons.feature.Etherwarp.useServerPosition = v; save(); })
+                .describe("Uses the server position for etherwarp instead of the client position."), show));
+        list.add(showIf(new Widgets.Toggle("Full Block", () -> net.livaddons.feature.Etherwarp.fullBlock,
+                v -> { net.livaddons.feature.Etherwarp.fullBlock = v; save(); })
+                .describe("Renders the 1x1x1 block instead of its actual size."), show));
+        list.add(showIf(new Widgets.Toggle("Through Walls", () -> net.livaddons.feature.Etherwarp.throughWalls,
+                v -> { net.livaddons.feature.Etherwarp.throughWalls = v; save(); })
+                .describe("Renders the box through walls."), show));
+    }
+
+    private void addDoorHighlightWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Announce Key Spawn", () -> net.livaddons.feature.DoorHighlight.announceKeySpawn,
+                v -> { net.livaddons.feature.DoorHighlight.announceKeySpawn = v; save(); })
+                .describe("Announces when a key is spawned."));
+        list.add(argbPicker("Door Highlight Color", () -> net.livaddons.feature.DoorHighlight.doorColor,
+                v -> net.livaddons.feature.DoorHighlight.doorColor = v));
+        list.add(argbPicker("Openable Door Color", () -> net.livaddons.feature.DoorHighlight.openableColor,
+                v -> net.livaddons.feature.DoorHighlight.openableColor = v));
+        list.add(argbPicker("Wither Color", () -> net.livaddons.feature.DoorHighlight.witherColor,
+                v -> net.livaddons.feature.DoorHighlight.witherColor = v));
+        list.add(argbPicker("Blood Color", () -> net.livaddons.feature.DoorHighlight.bloodColor,
+                v -> net.livaddons.feature.DoorHighlight.bloodColor = v));
     }
 
     /** Color picker for an ARGB setting that keeps the existing alpha. */

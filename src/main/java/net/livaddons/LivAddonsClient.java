@@ -39,6 +39,7 @@ public class LivAddonsClient implements ClientModInitializer {
         TerminalsHud.register();
         DungeonMapHud.register();
         WorldBoxRenderer.register();
+        net.livaddons.feature.DoorHighlight.init();
         ClientSendMessageEvents.MODIFY_CHAT.register(PartyCommands::replaceEmotes);
         ClientSendMessageEvents.MODIFY_COMMAND.register(command -> {
             String lower = command.toLowerCase(java.util.Locale.ROOT);
@@ -68,6 +69,7 @@ public class LivAddonsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             net.livaddons.feature.terminal.TerminalGui.tick(client);
             net.livaddons.feature.storage.StorageOverlay.tick(client);
+            net.livaddons.feature.DoorHighlight.tick(client);
             if (client.level == null || client.player == null) return;
             net.livaddons.feature.dungeon.DungeonTeam.tick(client);
 

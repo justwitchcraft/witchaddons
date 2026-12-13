@@ -22,7 +22,8 @@
     "ItemInHandRendererMixin",
     "LivingEntitySwingMixin",
     "ContainerScreenRenderMixin",
-    "EntityRenderHideMixin"
+    "EntityRenderHideMixin",
+    "LocalPlayerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
