@@ -23,7 +23,11 @@
     "LivingEntitySwingMixin",
     "ContainerScreenRenderMixin",
     "EntityRenderHideMixin",
-    "LocalPlayerAccessor"
+    "LocalPlayerAccessor",
+    "SkyRendererTimeMixin",
+    "AtmosphericFogTimeMixin",
+    "AttributeTrackSamplerTimeMixin",
+    "ParticleEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

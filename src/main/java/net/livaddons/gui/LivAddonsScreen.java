@@ -381,6 +381,15 @@ public class LivAddonsScreen extends Screen {
                     v -> { net.livaddons.feature.AutoSprint.disableInWater = v; save(); })
                     .describe("Stops sprinting while you are in water."));
             case "Etherwarp" -> addEtherwarpWidgets(list);
+            case "Time Changer" -> {
+                list.add(new Widgets.Dropdown("Time", net.livaddons.feature.TimeChanger.MODES,
+                        () -> net.livaddons.feature.TimeChanger.mode,
+                        v -> { net.livaddons.feature.TimeChanger.mode = v; save(); }));
+                list.add(showIf(new Widgets.Slider("Custom Time", () -> net.livaddons.feature.TimeChanger.customTime,
+                        v -> { net.livaddons.feature.TimeChanger.customTime = v; save(); }, 0, 23999, "")
+                        .describe("The world time in ticks."), () -> net.livaddons.feature.TimeChanger.mode == 7));
+            }
+            case "Particles" -> addParticleWidgets(list);
             case "Door Highlight" -> addDoorHighlightWidgets(list);
             case "Salvage Overlay" -> {
                 list.add(argbPicker("Highlight Color", () -> net.livaddons.feature.SalvageOverlay.highlightColor,
@@ -508,6 +517,22 @@ public class LivAddonsScreen extends Screen {
         list.add(showIf(new Widgets.Toggle("Through Walls", () -> net.livaddons.feature.Etherwarp.throughWalls,
                 v -> { net.livaddons.feature.Etherwarp.throughWalls = v; save(); })
                 .describe("Renders the box through walls."), show));
+    }
+
+    private void addParticleWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Hide All", () -> net.livaddons.feature.Particles.hideAll,
+                v -> { net.livaddons.feature.Particles.hideAll = v; save(); })
+                .describe("Hides every particle, ignoring the list below."));
+        list.add(new Widgets.Section("Shown Particles"));
+        for (String id : net.livaddons.feature.Particles.allIds()) {
+            list.add(showIf(new Widgets.Toggle(net.livaddons.feature.Particles.displayName(id),
+                    () -> !net.livaddons.feature.Particles.HIDDEN.contains(id),
+                    v -> {
+                        if (v) net.livaddons.feature.Particles.HIDDEN.remove(id);
+                        else net.livaddons.feature.Particles.HIDDEN.add(id);
+                        save();
+                    }).describe(id), () -> !net.livaddons.feature.Particles.hideAll));
+        }
     }
 
     private void addDoorHighlightWidgets(List<Widgets.Widget> list) {

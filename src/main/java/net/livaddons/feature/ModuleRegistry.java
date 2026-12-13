@@ -112,6 +112,18 @@ public final class ModuleRegistry {
 
             new Module("Misc", "Click GUI", "Colors of HUD elements", null, null),
             new Module("Misc", "GUI Positions", "Move HUD elements", null, null),
+            new Module("Misc", "Time Changer", "Changes the world time.",
+                    () -> TimeChanger.enabled,
+                    () -> {
+                        TimeChanger.enabled = !TimeChanger.enabled;
+                        FeatureSettings.save();
+                    }),
+            new Module("Misc", "Particles", "Choose which particles are shown.",
+                    () -> Particles.enabled,
+                    () -> {
+                        Particles.enabled = !Particles.enabled;
+                        FeatureSettings.save();
+                    }),
 
             new Module("Cosmetics", "Cosmetics", "Custom nickname and gradient",
                     () -> PlayerDataManager.getInstance().areCosmeticsVisible(),
