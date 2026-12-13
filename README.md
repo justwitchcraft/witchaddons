@@ -58,6 +58,7 @@ Open it with `/witchaddons` or `/wa`.
 ## Misc
 - **Click GUI** — Change the accent color and open the HUD editor.
 - **Time Changer** — Changes the time the sky is rendered with: Day, Noon, Sunset, Night, Midnight, Sunrise, your real time or a custom tick value.
+- **Auto Meow** — Replies with `meow` (or a custom message) when someone says meow in party, guild or all chat, with a toggle for each chat and a cooldown.
 - **Particles** — Lists every particle in the game (plus block break and block crack effects) so you can turn each one off, or hide all of them at once.
 - **GUI Positions** — Freely move the Dungeon Map and Terminals GUI.
 

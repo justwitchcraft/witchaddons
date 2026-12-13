@@ -41,6 +41,7 @@ public class LivAddonsClient implements ClientModInitializer {
         WorldBoxRenderer.register();
         net.livaddons.feature.DoorHighlight.init();
         net.livaddons.feature.PartyTracker.init();
+        net.livaddons.feature.AutoMeow.init();
         net.livaddons.feature.BetterPartyFinder.init();
         ClientSendMessageEvents.MODIFY_CHAT.register(PartyCommands::replaceEmotes);
         ClientSendMessageEvents.MODIFY_COMMAND.register(command -> {
@@ -73,6 +74,7 @@ public class LivAddonsClient implements ClientModInitializer {
             net.livaddons.feature.storage.StorageOverlay.tick(client);
             net.livaddons.feature.DoorHighlight.tick(client);
             net.livaddons.feature.BetterPartyFinder.tick(client);
+            net.livaddons.feature.AutoMeow.tick(client);
             net.livaddons.feature.ItemFinder.tick(client);
             if (client.level == null || client.player == null) return;
             net.livaddons.feature.dungeon.DungeonTeam.tick(client);

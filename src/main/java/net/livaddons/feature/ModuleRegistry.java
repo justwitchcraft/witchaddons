@@ -130,6 +130,12 @@ public final class ModuleRegistry {
                         TimeChanger.enabled = !TimeChanger.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Misc", "Auto Meow", "Replies with meow (or your own message) when someone says meow in party chat, guild chat or all chat. Each chat can be turned on or off.",
+                    () -> AutoMeow.enabled,
+                    () -> {
+                        AutoMeow.enabled = !AutoMeow.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Misc", "Particles", "Lists every particle in the game so you can turn off the ones you do not want, or hide all particles at once.",
                     () -> Particles.enabled,
                     () -> {

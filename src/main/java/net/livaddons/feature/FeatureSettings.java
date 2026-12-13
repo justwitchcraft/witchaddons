@@ -251,6 +251,7 @@ public final class FeatureSettings {
             Particles.load(o);
             ItemFinder.load(o);
             LeapAlert.load(o);
+            AutoMeow.load(o);
             BetterPartyFinder.load(o);
             commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
             copyChat = bool(o, "copyChat", false);
@@ -320,6 +321,7 @@ public final class FeatureSettings {
             Particles.save(o);
             ItemFinder.save(o);
             LeapAlert.save(o);
+            AutoMeow.save(o);
             BetterPartyFinder.save(o);
             o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
             o.addProperty("copyChat", copyChat);
