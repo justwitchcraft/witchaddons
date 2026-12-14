@@ -418,6 +418,25 @@ public class LivAddonsScreen extends Screen {
                         v -> { net.livaddons.feature.AutoMeow.cooldown = v; save(); }, 1, 60, "s")
                         .describe("Minimum time between replies, so you don't spam or get stuck in a meow loop."));
             }
+            case "Discord RPC" -> {
+                list.add(new Widgets.Label(() -> net.livaddons.feature.DiscordRpc.enabled
+                        ? net.livaddons.feature.DiscordRpc.status : ""));
+                list.add(new Widgets.Toggle("Show Location", () -> net.livaddons.feature.DiscordRpc.showLocation,
+                        v -> { net.livaddons.feature.DiscordRpc.showLocation = v; save(); })
+                        .describe("Shows the SkyBlock island and the spot you are in, for example Hub - Village."));
+                list.add(new Widgets.Toggle("Show Held Item", () -> net.livaddons.feature.DiscordRpc.showHeldItem,
+                        v -> { net.livaddons.feature.DiscordRpc.showHeldItem = v; save(); })
+                        .describe("Shows the name of the item in your hand."));
+                list.add(new Widgets.Toggle("Show Elapsed Time", () -> net.livaddons.feature.DiscordRpc.showElapsedTime,
+                        v -> { net.livaddons.feature.DiscordRpc.showElapsedTime = v; save(); })
+                        .describe("Shows how long you have been playing."));
+                list.add(new Widgets.Toggle("GitHub Button", () -> net.livaddons.feature.DiscordRpc.showGithubButton,
+                        v -> { net.livaddons.feature.DiscordRpc.showGithubButton = v; save(); })
+                        .describe("Adds a button that opens the WitchAddons GitHub page. Discord does not show buttons on your own profile, only to others."));
+                list.add(new Widgets.TextField("Application ID", () -> net.livaddons.feature.DiscordRpc.applicationId,
+                        v -> { net.livaddons.feature.DiscordRpc.applicationId = v == null ? "" : v.trim(); save(); }, 24)
+                        .describe("Discord application ID to use. Leave empty for the built-in one."));
+            }
             case "Leap Alert" -> list.add(new Widgets.TextField("Message", () -> net.livaddons.feature.LeapAlert.message,
                     v -> { net.livaddons.feature.LeapAlert.message = v; save(); }, 100)
                     .describe("Party chat message sent when you leap. {name} = player, {class} = their class."));

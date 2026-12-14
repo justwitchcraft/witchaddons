@@ -142,6 +142,12 @@ public final class ModuleRegistry {
                         Particles.enabled = !Particles.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Misc", "Discord RPC", "Shows WitchAddons in your Discord status, with where you are on SkyBlock, the item you are holding and a GitHub button. Discord must be running on this computer.",
+                    () -> DiscordRpc.enabled,
+                    () -> {
+                        DiscordRpc.enabled = !DiscordRpc.enabled;
+                        FeatureSettings.save();
+                    }),
 
             new Module("Cosmetics", "Cosmetics", "Set a custom nickname with a color gradient, bold, italic and size. Other WitchAddons users see it above your head and in chat.",
                     () -> PlayerDataManager.getInstance().areCosmeticsVisible(),

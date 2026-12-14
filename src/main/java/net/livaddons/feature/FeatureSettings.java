@@ -252,6 +252,7 @@ public final class FeatureSettings {
             ItemFinder.load(o);
             LeapAlert.load(o);
             AutoMeow.load(o);
+            DiscordRpc.load(o);
             net.livaddons.feature.device.Devices.load(o);
             BetterPartyFinder.load(o);
             commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
@@ -323,6 +324,7 @@ public final class FeatureSettings {
             ItemFinder.save(o);
             LeapAlert.save(o);
             AutoMeow.save(o);
+            DiscordRpc.save(o);
             net.livaddons.feature.device.Devices.save(o);
             BetterPartyFinder.save(o);
             o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
