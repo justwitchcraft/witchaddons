@@ -27,7 +27,7 @@ public final class DiscordRpc {
      * Application ID of the WitchAddons app on discord.com/developers. Its name is what Discord shows
      * as "Playing ...". Can be overridden in the module settings.
      */
-    public static final String DEFAULT_APPLICATION_ID = "";
+    public static final String DEFAULT_APPLICATION_ID = "1582098715785560217";
     public static final String GITHUB_URL = "https://github.com/justwitchcraft/witchaddons";
     private static final String ICON_URL =
             "https://raw.githubusercontent.com/justwitchcraft/witchaddons/main/src/main/resources/assets/livaddons/icon.png";
