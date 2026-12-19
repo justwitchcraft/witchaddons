@@ -1,5 +1,6 @@
 package net.livaddons.feature;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -45,7 +46,9 @@ public final class PartyCommands {
 
     public static void onChatMessage(Component component) {
         if (!FeatureSettings.partyCommandsEnabled() || component == null) return;
-        ParsedPartyMessage parsed = parsePartyMessage(component.getString());
+        // Hypixel puts legacy formatting codes inside the text, so strip them before matching.
+        String text = ChatFormatting.stripFormatting(component.getString());
+        ParsedPartyMessage parsed = text == null ? null : parsePartyMessage(text);
         if (parsed == null) return;
         String sender = parsed.sender;
         String message = parsed.message;
