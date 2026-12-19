@@ -88,6 +88,12 @@ public final class ModuleRegistry {
             new Module("Dungeons", "Room Clear", "Notifies you when a dungeon room is cleared or completed.",
                     FeatureSettings::roomClearEnabled,
                     () -> FeatureSettings.setRoomClearEnabled(!FeatureSettings.roomClearEnabled())),
+            new Module("Dungeons", "Hide Lightnings", "Hides lightning bolts and the sky flash they cause while you are in a dungeon. You still hear the thunder.",
+                    () -> HideLightnings.enabled,
+                    () -> {
+                        HideLightnings.enabled = !HideLightnings.enabled;
+                        FeatureSettings.save();
+                    }),
 
             new Module("Floor 7", "Terminal Waypoints", "Shows waypoints for the terminals in the Floor 7 boss. A waypoint disappears once its terminal is completed.",
                     FeatureSettings::terminalWaypointsEnabled,

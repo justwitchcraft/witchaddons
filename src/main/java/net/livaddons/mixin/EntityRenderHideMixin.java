@@ -1,5 +1,6 @@
 package net.livaddons.mixin;
 
+import net.livaddons.feature.HideLightnings;
 import net.livaddons.feature.LeapMenu;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -14,6 +15,6 @@ public abstract class EntityRenderHideMixin {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private <E extends Entity> void witchaddons$hideAfterLeap(E entity, Frustum frustum, double camX, double camY,
                                                               double camZ, CallbackInfoReturnable<Boolean> cir) {
-        if (LeapMenu.shouldHide(entity)) cir.setReturnValue(false);
+        if (LeapMenu.shouldHide(entity) || HideLightnings.shouldHide(entity)) cir.setReturnValue(false);
     }
 }

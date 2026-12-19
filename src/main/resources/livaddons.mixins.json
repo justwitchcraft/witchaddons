@@ -30,7 +30,8 @@
     "ParticleEngineMixin",
     "ClientLevelParticlesMixin",
     "ClientLevelBlockUpdateMixin",
-    "ConnectionServerTickMixin"
+    "ConnectionServerTickMixin",
+    "ClientLevelLightningFlashMixin"
   ],
   "injectors": {
     "defaultRequire": 1
