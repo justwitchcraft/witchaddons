@@ -584,16 +584,29 @@ public class LivAddonsScreen extends Screen {
         list.add(new Widgets.Toggle("Hide All", () -> net.livaddons.feature.Particles.hideAll,
                 v -> { net.livaddons.feature.Particles.hideAll = v; save(); })
                 .describe("Hides every particle, ignoring the list below."));
+        java.util.function.BooleanSupplier listShown = () -> !net.livaddons.feature.Particles.hideAll;
+        List<String> ids = net.livaddons.feature.Particles.allIds();
+        String[] query = {""};
+        list.add(showIf(new Widgets.TextField("Search", () -> query[0], v -> query[0] = v, 64)
+                .describe("Type part of a particle name to shorten the list below."), listShown));
         list.add(new Widgets.Section("Shown Particles"));
-        for (String id : net.livaddons.feature.Particles.allIds()) {
+        list.add(new Widgets.Label(() -> listShown.getAsBoolean()
+                && ids.stream().noneMatch(id -> particleMatches(id, query[0])) ? "§7No particles found." : ""));
+        for (String id : ids) {
             list.add(showIf(new Widgets.Toggle(net.livaddons.feature.Particles.displayName(id),
                     () -> !net.livaddons.feature.Particles.HIDDEN.contains(id),
                     v -> {
                         if (v) net.livaddons.feature.Particles.HIDDEN.remove(id);
                         else net.livaddons.feature.Particles.HIDDEN.add(id);
                         save();
-                    }).describe(id), () -> !net.livaddons.feature.Particles.hideAll));
+                    }).describe(id), () -> listShown.getAsBoolean() && particleMatches(id, query[0])));
         }
+    }
+
+    /** Matches the shown name as well as the id, so both "angry villager" and "angry_villager" work. */
+    private static boolean particleMatches(String id, String query) {
+        String text = (net.livaddons.feature.Particles.displayName(id) + " " + id).toLowerCase(java.util.Locale.ROOT);
+        return net.livaddons.feature.ItemFinder.matches(text, query);
     }
 
     private void addDoorHighlightWidgets(List<Widgets.Widget> list) {
