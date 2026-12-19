@@ -405,15 +405,20 @@ public class LivAddonsScreen extends Screen {
                         .describe("Highlights the targets that were already hit."));
             }
             case "Auto Meow" -> {
+                list.add(new Widgets.TextField("Trigger Words", () -> net.livaddons.feature.AutoMeow.triggers,
+                        v -> { net.livaddons.feature.AutoMeow.triggers = v; save(); }, 200)
+                        .describe("Words or phrases to reply to, separated by commas, for example: meow, mrrp, good cat. Leave empty for meow."));
                 list.add(new Widgets.TextField("Message", () -> net.livaddons.feature.AutoMeow.message,
                         v -> { net.livaddons.feature.AutoMeow.message = v; save(); }, 100)
                         .describe("What to reply with. Leave empty for meow."));
                 list.add(new Widgets.Toggle("Party Chat", () -> net.livaddons.feature.AutoMeow.partyChat,
-                        v -> { net.livaddons.feature.AutoMeow.partyChat = v; save(); }).describe("Reply to meow in party chat."));
+                        v -> { net.livaddons.feature.AutoMeow.partyChat = v; save(); }).describe("Reply in party chat."));
                 list.add(new Widgets.Toggle("Guild Chat", () -> net.livaddons.feature.AutoMeow.guildChat,
-                        v -> { net.livaddons.feature.AutoMeow.guildChat = v; save(); }).describe("Reply to meow in guild chat."));
+                        v -> { net.livaddons.feature.AutoMeow.guildChat = v; save(); }).describe("Reply in guild chat."));
+                list.add(new Widgets.Toggle("Co-op Chat", () -> net.livaddons.feature.AutoMeow.coopChat,
+                        v -> { net.livaddons.feature.AutoMeow.coopChat = v; save(); }).describe("Reply in SkyBlock co-op chat."));
                 list.add(new Widgets.Toggle("All Chat", () -> net.livaddons.feature.AutoMeow.allChat,
-                        v -> { net.livaddons.feature.AutoMeow.allChat = v; save(); }).describe("Reply to meow in the normal chat."));
+                        v -> { net.livaddons.feature.AutoMeow.allChat = v; save(); }).describe("Reply in the normal chat."));
                 list.add(new Widgets.Slider("Cooldown", () -> net.livaddons.feature.AutoMeow.cooldown,
                         v -> { net.livaddons.feature.AutoMeow.cooldown = v; save(); }, 1, 60, "s")
                         .describe("Minimum time between replies, so you don't spam or get stuck in a meow loop."));

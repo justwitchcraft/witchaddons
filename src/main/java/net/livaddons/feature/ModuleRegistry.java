@@ -130,7 +130,7 @@ public final class ModuleRegistry {
                         TimeChanger.enabled = !TimeChanger.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("Misc", "Auto Meow", "Replies with meow (or your own message) when someone says meow in party chat, guild chat or all chat. Each chat can be turned on or off.",
+            new Module("Misc", "Auto Meow", "Replies with meow (or your own message) when someone says meow (or any words you choose) in party, guild, co-op or all chat. Each chat can be turned on or off.",
                     () -> AutoMeow.enabled,
                     () -> {
                         AutoMeow.enabled = !AutoMeow.enabled;
