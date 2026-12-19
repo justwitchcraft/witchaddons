@@ -1,6 +1,7 @@
 package net.livaddons.feature;
 
 import com.google.gson.JsonObject;
+import net.livaddons.feature.storage.ChestStorage;
 import net.livaddons.feature.storage.StorageOverlay;
 import net.livaddons.gui.ItemFinderScreen;
 import net.minecraft.ChatFormatting;
@@ -19,11 +20,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Press a key to search every item in your inventory, armor, ender chest and backpacks. */
+/** Press a key to search every item in your inventory, armor, ender chest, backpacks and island chests. */
 public final class ItemFinder {
     /** Where an item is: the inventory, the armor slots, or a storage page (0-8 ender chest, 9+ backpacks). */
     public static final int INVENTORY = -1;
     public static final int ARMOR = -2;
+    public static final int CHEST = -3;
 
     public static boolean enabled;
     public static int key = GLFW.GLFW_KEY_O;
@@ -33,10 +35,12 @@ public final class ItemFinder {
     private ItemFinder() {
     }
 
-    public record Entry(ItemStack stack, int location, String searchText) {
+    /** {@code chest} is set only when the location is {@link #CHEST}. */
+    public record Entry(ItemStack stack, int location, ChestStorage.Chest chest, String searchText) {
         public String locationName() {
             if (location == INVENTORY) return "Inventory";
             if (location == ARMOR) return "Armor";
+            if (location == CHEST) return "Chest at " + chest.coords();
             return StorageOverlay.pageName(location);
         }
     }
@@ -57,7 +61,7 @@ public final class ItemFinder {
         wasDown = down;
     }
 
-    /** Every known item, inventory and armor first, then storage pages in order. */
+    /** Every known item: inventory and armor first, then storage pages in order, then chests. */
     public static List<Entry> collect() {
         List<Entry> entries = new ArrayList<>();
         LocalPlayer player = Minecraft.getInstance().player;
@@ -72,12 +76,19 @@ public final class ItemFinder {
             if (page.getValue() == null) continue;
             for (ItemStack stack : page.getValue()) add(entries, stack, page.getKey());
         }
+        for (ChestStorage.Chest chest : ChestStorage.chests()) {
+            for (ItemStack stack : chest.items()) add(entries, stack, CHEST, chest);
+        }
         return entries;
     }
 
     private static void add(List<Entry> entries, ItemStack stack, int location) {
+        add(entries, stack, location, null);
+    }
+
+    private static void add(List<Entry> entries, ItemStack stack, int location, ChestStorage.Chest chest) {
         if (stack == null || stack.isEmpty()) return;
-        entries.add(new Entry(stack, location, searchText(stack)));
+        entries.add(new Entry(stack, location, chest, searchText(stack)));
     }
 
     /** Lowercase name and lore of an item without formatting codes. */
@@ -97,10 +108,13 @@ public final class ItemFinder {
         return true;
     }
 
-    /** Opens the place an item is stored in. */
+    /** Opens the place an item is stored in, or highlights it when it is in a chest. */
     public static void open(Entry entry) {
         Minecraft client = Minecraft.getInstance();
-        if (entry.location() >= 0) {
+        if (entry.location() == CHEST) {
+            client.gui.setScreen(null);
+            ChestStorage.highlight(entry.chest());
+        } else if (entry.location() >= 0) {
             StorageOverlay.openPage(entry.location());
         } else if (client.player != null) {
             client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));

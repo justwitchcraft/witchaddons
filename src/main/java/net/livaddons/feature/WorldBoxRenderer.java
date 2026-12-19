@@ -22,6 +22,7 @@ public final class WorldBoxRenderer {
             boxes.addAll(ThreeByThreeHighlights.collectBoxes(client));
             boxes.addAll(Etherwarp.collectBoxes(client));
             boxes.addAll(DoorHighlight.collectBoxes(client));
+            boxes.addAll(net.livaddons.feature.storage.ChestStorage.collectBoxes(client));
             try (var ignored = context.levelRenderer().collectPerFrameRenderThreadGizmos()) {
                 for (RenderBox box : boxes) {
                     int rgb = box.color() & 0x00FFFFFF;

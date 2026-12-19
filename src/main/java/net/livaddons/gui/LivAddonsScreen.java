@@ -356,7 +356,7 @@ public class LivAddonsScreen extends Screen {
                             value -> FeatureSettings.setPartyCommandEnabled(key, value)));
                 }
             }
-            case "Highlights" -> {
+            case "Mob Highlights" -> {
                 list.add(new Widgets.Dropdown("Style", new String[]{"Filled", "Outline", "Filled Outline"},
                         FeatureSettings::highlightsStyle, FeatureSettings::setHighlightsStyle));
                 list.add(new Widgets.ColorPicker("Color", FeatureSettings::highlightsColor,

@@ -148,7 +148,7 @@ public final class DiscordRpc {
     }
 
     /** The "⏣ Village" line from the scoreboard (ф in the Rift). */
-    private static String sidebarLocation(Minecraft client) {
+    public static String sidebarLocation(Minecraft client) {
         Scoreboard scoreboard = client.level.getScoreboard();
         Objective sidebar = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
         if (sidebar == null) return null;

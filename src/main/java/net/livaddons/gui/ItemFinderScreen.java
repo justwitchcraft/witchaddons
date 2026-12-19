@@ -116,14 +116,16 @@ public class ItemFinderScreen extends Screen {
         }
 
         String footer = shown.isEmpty()
-                ? (all.isEmpty() ? "§7No items found. Open your storage once so it can be scanned." : "§7No matches.")
+                ? (all.isEmpty() ? "§7No items found. Open your storage and chests once." : "§7No matches.")
                 : "§7" + shown.size() + " item" + (shown.size() == 1 ? "" : "s") + " §8- click to open its location";
         Draw.text(g, footer, panelX + PAD, panelY + panelH - FOOTER + 2, Style.WHITE);
 
         if (hovered != null) {
             Draw.text(g, "§b" + hovered.locationName(), panelX + panelW - PAD - Draw.width(hovered.locationName()),
                     panelY + 7, Style.WHITE);
-            g.setTooltipForNextFrame(Draw.font(), hovered.stack(), mouseX, mouseY);
+            List<Component> tooltip = new ArrayList<>(getTooltipFromItem(minecraft, hovered.stack()));
+            tooltip.add(Component.literal("§b" + hovered.locationName()));
+            g.setTooltipForNextFrame(Draw.font(), tooltip, hovered.stack().getTooltipImage(), mouseX, mouseY);
         }
     }
 

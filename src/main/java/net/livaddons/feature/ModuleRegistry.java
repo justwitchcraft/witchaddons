@@ -30,7 +30,7 @@ public final class ModuleRegistry {
                         AutoSprint.enabled = !AutoSprint.enabled;
                         FeatureSettings.save();
                     }),
-            new Module("General", "Item Finder", "Press a key (O by default) to open a menu where you can search every item in your inventory, armor, ender chest and backpacks. Click an item to open the place it is stored in.",
+            new Module("General", "Item Finder", "Press a key (O by default) to open a menu where you can search every item in your inventory, armor, ender chest, backpacks and the chests you have opened on your island. Click an item to open the place it is stored in, or to highlight its chest.",
                     () -> ItemFinder.enabled,
                     () -> {
                         ItemFinder.enabled = !ItemFinder.enabled;
@@ -43,7 +43,7 @@ public final class ModuleRegistry {
                         FeatureSettings.save();
                     }),
 
-            new Module("Dungeons", "Highlights", "Draws a box around starred mobs in dungeons so they are easy to spot. Color and box style can be changed.",
+            new Module("Dungeons", "Mob Highlights", "Draws a box around starred mobs in dungeons so they are easy to spot. Color and box style can be changed.",
                     FeatureSettings::highlightsEnabled,
                     () -> FeatureSettings.setHighlightsEnabled(!FeatureSettings.highlightsEnabled())),
             new Module("Dungeons", "Lava to Water", "Renders lava as water so it is easier to see through (helpful in Floor 7 and Master Mode 7).",

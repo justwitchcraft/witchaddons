@@ -118,6 +118,10 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         return null;
     }
 
+    static boolean isStorage(AbstractContainerScreen<?> screen) {
+        return storagePage(screen) != null;
+    }
+
     public static String pageName(int index) {
         return index < 9 ? "Ender Chest #" + (index + 1) : "Backpack #" + (index - 9 + 1);
     }
@@ -163,7 +167,7 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         }
     }
 
-    private static boolean sameItems(List<ItemStack> a, List<ItemStack> b) {
+    static boolean sameItems(List<ItemStack> a, List<ItemStack> b) {
         if (a.size() != b.size()) return false;
         for (int i = 0; i < a.size(); i++) if (!ItemStack.matches(a.get(i), b.get(i))) return false;
         return true;
@@ -175,7 +179,7 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
                 .resolve(mc.getUser().getProfileId() + ".nbt");
     }
 
-    private static RegistryOps<Tag> ops() {
+    static RegistryOps<Tag> ops() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) return mc.level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         if (mc.getConnection() != null) return mc.getConnection().registryAccess().createSerializationContext(NbtOps.INSTANCE);

@@ -40,6 +40,7 @@ public class LivAddonsClient implements ClientModInitializer {
         WorldBoxRenderer.register();
         net.livaddons.feature.DoorHighlight.init();
         net.livaddons.feature.PartyTracker.init();
+        net.livaddons.feature.storage.ChestStorage.init();
         net.livaddons.feature.AutoMeow.init();
         net.livaddons.feature.DiscordRpc.init();
         net.livaddons.feature.device.Devices.init();
@@ -78,6 +79,7 @@ public class LivAddonsClient implements ClientModInitializer {
             net.livaddons.feature.AutoMeow.tick(client);
             net.livaddons.feature.DiscordRpc.tick(client);
             net.livaddons.feature.ItemFinder.tick(client);
+            net.livaddons.feature.storage.ChestStorage.tick(client);
             if (client.level == null || client.player == null) return;
             net.livaddons.feature.dungeon.DungeonTeam.tick(client);
 
