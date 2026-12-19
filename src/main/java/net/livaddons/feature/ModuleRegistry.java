@@ -104,6 +104,12 @@ public final class ModuleRegistry {
             new Module("Floor 7", "Terminals GUI", "Shows a HUD with how many terminals are done in each phase of the Floor 7 boss. Move it with GUI Positions.",
                     FeatureSettings::terminalsGuiEnabled,
                     () -> FeatureSettings.setTerminalsGuiEnabled(!FeatureSettings.terminalsGuiEnabled())),
+            new Module("Floor 7", "Tick Timers", "Shows timers for Storm (pad, lightning, PY), Goldor, fire freeze in M3 and time lost to server lag. Each timer can be turned off, moved and resized in GUI Positions.",
+                    () -> TickTimers.enabled,
+                    () -> {
+                        TickTimers.enabled = !TickTimers.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Floor 7", "3x3 Highlights", "Highlights the blocks that need to be broken during Necron's phase.",
                     FeatureSettings::threeByThreeHighlightsEnabled,
                     () -> FeatureSettings.setThreeByThreeHighlightsEnabled(
@@ -123,7 +129,7 @@ public final class ModuleRegistry {
                     () -> Animations.setEnabled(!Animations.enabled)),
 
             new Module("Misc", "Click GUI", "Settings for this menu, such as the accent color.", null, null),
-            new Module("Misc", "GUI Positions", "Move HUD elements such as the Dungeon Map and Terminals GUI.", null, null),
+            new Module("Misc", "GUI Positions", "Move HUD elements such as the Dungeon Map, Terminals GUI and Tick Timers.", null, null),
             new Module("Misc", "Time Changer", "Changes the time of day you see in the sky (Day, Night, Sunset, your real time or a custom time). It only changes what you see, not the server time.",
                     () -> TimeChanger.enabled,
                     () -> {

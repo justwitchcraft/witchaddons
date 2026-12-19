@@ -5,6 +5,7 @@ import net.livaddons.data.PlayerDataManager;
 import net.livaddons.feature.Animations;
 import net.livaddons.feature.FeatureSettings;
 import net.livaddons.feature.LeapMenu;
+import net.livaddons.feature.TickTimers;
 import net.livaddons.feature.storage.StorageOverlay;
 import net.livaddons.feature.terminal.TerminalGui;
 import net.livaddons.feature.ModuleRegistry;
@@ -404,6 +405,7 @@ public class LivAddonsScreen extends Screen {
                         v -> { net.livaddons.feature.device.Devices.solveTargetPractice = v; save(); })
                         .describe("Highlights the targets that were already hit."));
             }
+            case "Tick Timers" -> addTickTimerWidgets(list);
             case "Auto Meow" -> {
                 list.add(new Widgets.TextField("Trigger Words", () -> net.livaddons.feature.AutoMeow.triggers,
                         v -> { net.livaddons.feature.AutoMeow.triggers = v; save(); }, 200)
@@ -713,6 +715,26 @@ public class LivAddonsScreen extends Screen {
                 () -> TerminalGui.melodyTerm));
         list.add(showIf(argbPicker("Melody: Wrong", () -> TerminalGui.wrongColor, v -> TerminalGui.wrongColor = v),
                 () -> TerminalGui.melodyTerm));
+    }
+
+    private void addTickTimerWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Display in Ticks", () -> TickTimers.displayInTicks,
+                v -> { TickTimers.displayInTicks = v; save(); }).describe("Display the timers in ticks instead of seconds."));
+        list.add(new Widgets.Toggle("Display Symbol", () -> TickTimers.symbolDisplay,
+                v -> { TickTimers.symbolDisplay = v; save(); }).describe("Displays s or t after the timers."));
+        list.add(new Widgets.Toggle("Show Prefix", () -> TickTimers.showPrefix,
+                v -> { TickTimers.showPrefix = v; save(); }).describe("Shows the prefix of the timers."));
+        for (TickTimers.Hud hud : TickTimers.HUDS) {
+            list.add(new Widgets.Toggle(hud.name, () -> hud.enabled, v -> { hud.enabled = v; save(); })
+                    .describe(hud.description));
+            if (hud == TickTimers.GOLDOR_HUD) {
+                list.add(showIf(new Widgets.Toggle("Start Timer", () -> TickTimers.startTimer,
+                        v -> { TickTimers.startTimer = v; save(); })
+                        .describe("Displays a timer counting down until devices and terminals can be activated."), () -> hud.enabled));
+            }
+        }
+        list.add(new Widgets.Button("Open HUD Editor", this::openHudEditor)
+                .describe("Drag the timers to move them and scroll over them to resize."));
     }
 
     private void addStorageWidgets(List<Widgets.Widget> list) {

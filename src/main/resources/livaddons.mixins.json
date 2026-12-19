@@ -29,7 +29,8 @@
     "AttributeTrackSamplerTimeMixin",
     "ParticleEngineMixin",
     "ClientLevelParticlesMixin",
-    "ClientLevelBlockUpdateMixin"
+    "ClientLevelBlockUpdateMixin",
+    "ConnectionServerTickMixin"
   ],
   "injectors": {
     "defaultRequire": 1

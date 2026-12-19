@@ -252,6 +252,7 @@ public final class FeatureSettings {
             ItemFinder.load(o);
             LeapAlert.load(o);
             AutoMeow.load(o);
+            TickTimers.load(o);
             DiscordRpc.load(o);
             net.livaddons.feature.device.Devices.load(o);
             BetterPartyFinder.load(o);
@@ -324,6 +325,7 @@ public final class FeatureSettings {
             ItemFinder.save(o);
             LeapAlert.save(o);
             AutoMeow.save(o);
+            TickTimers.save(o);
             DiscordRpc.save(o);
             net.livaddons.feature.device.Devices.save(o);
             BetterPartyFinder.save(o);

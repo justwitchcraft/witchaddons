@@ -8,7 +8,7 @@ Open the menu with `/witchaddons` or `/wa`. Left click a module to toggle it, ri
 
 - **General:** Copy Chat, Command Keybinds, Auto Sprint, Party Commands, Item Finder, Storage Overlay
 - **Dungeons:** Mob Highlights, Lava to Water, Diorite to Glass, Dungeon Finish Song, Leap Alert, Leap Menu, Dungeon Map, Better Party Finder, Door Highlight, Salvage Overlay, Room Clear
-- **Floor 7:** Terminal Waypoints, Terminal Solver, Device Solver, Melody Alert, Terminals GUI, 3x3 Highlights
+- **Floor 7:** Terminal Waypoints, Terminal Solver, Device Solver, Melody Alert, Terminals GUI, Tick Timers, 3x3 Highlights
 - **Render:** Disable Fire, Etherwarp, Animations
 - **Misc:** Click GUI, GUI Positions, Time Changer, Auto Meow, Particles
 - **Cosmetics:** custom nickname with color gradient, bold, italic and size

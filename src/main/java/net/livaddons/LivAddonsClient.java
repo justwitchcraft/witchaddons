@@ -40,6 +40,7 @@ public class LivAddonsClient implements ClientModInitializer {
         WorldBoxRenderer.register();
         net.livaddons.feature.DoorHighlight.init();
         net.livaddons.feature.PartyTracker.init();
+        net.livaddons.feature.TickTimers.init();
         net.livaddons.feature.storage.ChestStorage.init();
         net.livaddons.feature.AutoMeow.init();
         net.livaddons.feature.DiscordRpc.init();
