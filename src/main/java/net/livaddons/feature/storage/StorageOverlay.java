@@ -1,13 +1,16 @@
 package net.livaddons.feature.storage;
 
 import com.google.gson.JsonObject;
+import net.livaddons.feature.ItemFinder;
 import net.livaddons.feature.overlay.ContainerOverlays;
 import net.livaddons.gui.clickgui.Draw;
 import net.livaddons.gui.clickgui.Resolution;
 import net.livaddons.gui.clickgui.Style;
+import net.livaddons.gui.clickgui.TextInput;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.nbt.CompoundTag;
@@ -30,6 +33,7 @@ import org.lwjgl.glfw.GLFW;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -50,6 +54,8 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
 
     private static final int SLOT_SIZE = 17;
     private static final int PADDING = 10;
+    private static final int SEARCH_HEIGHT = 16;
+    private static final int SEARCH_SPACE = SEARCH_HEIGHT + 6;
     private static final int PAGE_WIDTH = SLOT_SIZE * 9 + 4;
     private static final int SCROLL_BAR_WIDTH = 8;
     private static final int SCROLL_BAR_HEIGHT = 16;
@@ -63,6 +69,7 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
     private static final int CELL_BORDER = 0xFF37373C;
     private static final int SCROLL_BG = Style.argb(30, 30, 35, 180);
     private static final int SCROLL_KNOB = 0xFF787882;
+    private static final int SEARCH_DIM = Style.argb(24, 24, 27, 200);
 
     private static final Pattern ENDER_CHEST = Pattern.compile("^Ender Chest (?:✦ )?\\(([1-9])/[1-9]\\)$");
     private static final Pattern BACKPACK = Pattern.compile("^.+Backpack (?:✦ )?\\(Slot #([0-9]+)\\)$");
@@ -81,6 +88,19 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
     private static Object lastScreen;
     private static Slot hoveredSlot;
     private static Integer pendingCenter;
+
+    /** Ticks without a storage menu before the search is cleared, so it survives switching pages. */
+    private static final int SEARCH_KEEP_TICKS = 20;
+    private static String query = "";
+    private static final TextInput SEARCH = new TextInput(() -> query, StorageOverlay::setQuery);
+    private static final Map<ItemStack, Boolean> MATCHES = new IdentityHashMap<>();
+    private static int activePage = -1;
+    private static int closedTicks;
+
+    static {
+        SEARCH.maxLength = 64;
+        SEARCH.height = SEARCH_HEIGHT;
+    }
 
     private StorageOverlay() {}
 
@@ -230,11 +250,81 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
     }
 
     public static void tick(Minecraft client) {
+        if (client.gui.screen() instanceof AbstractContainerScreen<?> screen && storagePage(screen) != null) {
+            closedTicks = 0;
+        } else if (closedTicks < SEARCH_KEEP_TICKS && ++closedTicks == SEARCH_KEEP_TICKS) {
+            query = "";
+            MATCHES.clear();
+            SEARCH.reset();
+        }
         if (dirty && System.currentTimeMillis() - lastSave > 2000) {
             dirty = false;
             lastSave = System.currentTimeMillis();
             saveData();
         }
+    }
+
+    // ------------------------------------------------------------------ search
+
+    private static void setQuery(String value) {
+        if (value.equals(query)) return;
+        query = value;
+        MATCHES.clear();
+        scroll = scrollTarget = 0;
+    }
+
+    private static boolean searching() {
+        return !query.isBlank();
+    }
+
+    /** True while the search bar is taking keyboard input, so polled keybinds should be ignored. */
+    public static boolean isTyping() {
+        return SEARCH.listening && Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen
+                && INSTANCE.isActive(screen);
+    }
+
+    private static boolean matches(ItemStack stack) {
+        return !stack.isEmpty()
+                && MATCHES.computeIfAbsent(stack, s -> ItemFinder.matches(ItemFinder.searchText(s), query));
+    }
+
+    private static boolean pageMatches(List<ItemStack> items) {
+        if (items == null) return false;
+        for (ItemStack stack : items) if (matches(stack)) return true;
+        return false;
+    }
+
+    /** Pages to show: all of them, or while searching those with a match plus the open page. */
+    private static Map<Integer, List<ItemStack>> visiblePages() {
+        if (!searching()) return pages;
+        TreeMap<Integer, List<ItemStack>> visible = new TreeMap<>();
+        for (Map.Entry<Integer, List<ItemStack>> entry : pages.entrySet()) {
+            if (entry.getKey() == activePage || pageMatches(entry.getValue())) visible.put(entry.getKey(), entry.getValue());
+        }
+        return visible;
+    }
+
+    private static void drawSearch(GuiGraphicsExtractor g, Layout l) {
+        SEARCH.x = l.panelX;
+        SEARCH.y = l.y + PADDING;
+        SEARCH.width = l.innerWidth;
+        Draw.rect(g, SEARCH.x, SEARCH.y, SEARCH.width, SEARCH.height, CELL_BG);
+        Draw.border(g, SEARCH.x, SEARCH.y, SEARCH.width, SEARCH.height, SEARCH.listening ? Style.accent() : CELL_BORDER);
+        if (query.isEmpty() && !SEARCH.listening) {
+            Draw.text(g, "Search items...", SEARCH.x + 4, SEARCH.y + 4, Style.GRAY);
+        } else {
+            SEARCH.draw(g);
+        }
+    }
+
+    private static void drawNoMatches(GuiGraphicsExtractor g, Layout l) {
+        int unopened = 0;
+        for (List<ItemStack> items : pages.values()) {
+            if (items == null) unopened++;
+            else if (pageMatches(items)) return;
+        }
+        String text = unopened == 0 ? "No matches" : "No matches (" + unopened + " not opened yet)";
+        Draw.text(g, text, SEARCH.x + SEARCH.width - Draw.width(text) - 4, SEARCH.y + 4, Style.GRAY);
     }
 
     // ------------------------------------------------------------------ layout
@@ -247,12 +337,12 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         final int overviewWidth = innerWidth + 3 * PADDING + SCROLL_BAR_WIDTH;
         final int x = (int) (screenW / 2 - overviewWidth / 2f);
         final int overviewHeight = (int) Math.min(screenH - PLAYER_HEIGHT - Math.min(80, screenH / 10), maxHeight);
-        final int innerHeight = overviewHeight - PADDING * 2;
+        final int innerHeight = overviewHeight - PADDING * 2 - SEARCH_SPACE;
         final int y = (int) (screenH / 2 - (overviewHeight + PLAYER_HEIGHT) / 2f);
         final int playerX = (int) (screenW / 2 - PLAYER_WIDTH / 2f);
         final int playerY = y + overviewHeight + 2;
         final int panelX = x + PADDING;
-        final int panelY = y + PADDING;
+        final int panelY = y + PADDING + SEARCH_SPACE;
         final int scrollBarX = x + PADDING + innerWidth + PADDING;
     }
 
@@ -268,7 +358,7 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         int yOffset = -(int) scroll;
         int col = 0;
         int rowHeight = 0;
-        for (Map.Entry<Integer, List<ItemStack>> entry : pages.entrySet()) {
+        for (Map.Entry<Integer, List<ItemStack>> entry : visiblePages().entrySet()) {
             int height = pageHeight(entry.getValue());
             rowHeight = Math.max(rowHeight, height);
             consumer.accept(l.panelX + (PAGE_WIDTH + PADDING) * col, l.panelY + yOffset, height, entry.getKey(), entry.getValue());
@@ -323,6 +413,7 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         if (active == null) return;
         ChestMenu menu = (ChestMenu) screen.getMenu();
         saveContent(menu, active);
+        activePage = active;
         if (lastScreen != screen) {
             lastScreen = screen;
             if (!retainScroll) scroll = scrollTarget = 0;
@@ -344,12 +435,14 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         Draw.rect(g, l.x, l.y, l.overviewWidth, l.overviewHeight, MENU_BG);
         Draw.border(g, l.x, l.y, l.overviewWidth, l.overviewHeight, MENU_BORDER);
 
+        drawSearch(g, l);
+        if (searching()) drawNoMatches(g, l);
+
         if (pendingCenter != null) centerOn(l, pendingCenter);
 
         List<Slot> slots = chestSlots(menu);
         g.enableScissor(l.panelX, l.panelY, l.panelX + l.innerWidth + 2, l.panelY + l.innerHeight);
         final ItemStack[] hoveredStack = {null};
-        final int activePage = active;
         forEachPage(l, (x, y, height, page, items) -> {
             if (y + height < l.panelY || y > l.panelY + l.innerHeight) return;
             ItemStack hit = drawPage(g, l, x, y, page, items, page == activePage ? slots : null, mx, my);
@@ -360,6 +453,7 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
 
         // scrollbar
         float max = maxScroll(l);
+        if (searching()) scrollTarget = Math.min(scrollTarget, max);
         if (max > 0) {
             Draw.rect(g, l.scrollBarX, l.panelY, SCROLL_BAR_WIDTH, l.innerHeight, SCROLL_BG);
             float knobY = l.panelY + scroll / max * (l.innerHeight - SCROLL_BAR_HEIGHT);
@@ -387,7 +481,7 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         int col = 0;
         int rowHeight = 0;
         boolean inRow = false;
-        for (Map.Entry<Integer, List<ItemStack>> entry : pages.entrySet()) {
+        for (Map.Entry<Integer, List<ItemStack>> entry : visiblePages().entrySet()) {
             rowHeight = Math.max(rowHeight, pageHeight(entry.getValue()));
             if (entry.getKey() == target) inRow = true;
             col++;
@@ -446,6 +540,10 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
             if (!stack.isEmpty()) {
                 g.item(stack, slotX, slotY);
                 g.itemDecorations(Draw.font(), stack, slotX, slotY);
+                // Match on the saved copy: the stack in the menu can change in place.
+                if (searching() && !matches(items != null && index < items.size() ? items.get(index) : stack)) {
+                    Draw.rect(g, slotX, slotY, 16, 16, SEARCH_DIM);
+                }
                 if (slotHovered) hovered = stack;
             }
             if (slotHovered) {
@@ -502,6 +600,8 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
         double my = Resolution.mouse(event.y()) / scale;
         AbstractContainerMenu menu = screen.getMenu();
         boolean shift = (event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
+
+        if (SEARCH.mouseClicked(mx, my, button)) return true;
 
         if (hoveredSlot != null && inRect(mx, my, 0, 0, (int) l.screenW, (int) l.screenH)) {
             ContainerInput input = button == 2 ? ContainerInput.CLONE : shift ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP;
@@ -562,6 +662,11 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
 
     @Override
     public boolean keyPressed(AbstractContainerScreen<?> screen, KeyEvent event) {
+        if (SEARCH.keyPressed(event.key(), event.modifiers())) return true;
+        if (event.key() == GLFW.GLFW_KEY_F && (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) {
+            SEARCH.listening = true;
+            return true;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (hoveredSlot == null) return false;
         for (int i = 0; i < 9; i++) {
@@ -576,6 +681,11 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean charTyped(AbstractContainerScreen<?> screen, CharacterEvent event) {
+        return SEARCH.charTyped((char) event.codepoint());
     }
 
     // ------------------------------------------------------------------ settings

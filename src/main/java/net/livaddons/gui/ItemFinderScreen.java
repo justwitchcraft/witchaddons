@@ -14,7 +14,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** Searchable grid of every item the player owns, opened by the Item Finder key. */
 public class ItemFinderScreen extends Screen {
@@ -47,16 +46,8 @@ public class ItemFinderScreen extends Screen {
 
     private void refilter() {
         shown.clear();
-        String[] words = query.toLowerCase(Locale.ROOT).trim().split("\\s+");
         for (ItemFinder.Entry entry : all) {
-            boolean match = true;
-            for (String word : words) {
-                if (!word.isEmpty() && !entry.searchText().contains(word)) {
-                    match = false;
-                    break;
-                }
-            }
-            if (match) shown.add(entry);
+            if (ItemFinder.matches(entry.searchText(), query)) shown.add(entry);
         }
         scroll = 0;
     }

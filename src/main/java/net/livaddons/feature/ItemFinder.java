@@ -49,7 +49,7 @@ public final class ItemFinder {
         // Keep storage contents up to date even when the Storage Overlay is turned off.
         if (client.gui.screen() instanceof AbstractContainerScreen<?> container) StorageOverlay.track(container);
 
-        boolean canOpen = client.player != null
+        boolean canOpen = client.player != null && !StorageOverlay.isTyping()
                 && (client.gui.screen() == null || (client.gui.screen() instanceof AbstractContainerScreen<?> open
                         && !(open.getFocused() instanceof net.minecraft.client.gui.components.EditBox)));
         boolean down = key >= 0 && GLFW.glfwGetKey(client.getWindow().handle(), key) == GLFW.GLFW_PRESS;
@@ -77,11 +77,24 @@ public final class ItemFinder {
 
     private static void add(List<Entry> entries, ItemStack stack, int location) {
         if (stack == null || stack.isEmpty()) return;
+        entries.add(new Entry(stack, location, searchText(stack)));
+    }
+
+    /** Lowercase name and lore of an item without formatting codes. */
+    public static String searchText(ItemStack stack) {
         StringBuilder text = new StringBuilder(stack.getHoverName().getString());
         ItemLore lore = stack.get(DataComponents.LORE);
         if (lore != null) for (Component line : lore.lines()) text.append('\n').append(line.getString());
         String clean = ChatFormatting.stripFormatting(text.toString());
-        entries.add(new Entry(stack, location, clean == null ? "" : clean.toLowerCase(Locale.ROOT)));
+        return clean == null ? "" : clean.toLowerCase(Locale.ROOT);
+    }
+
+    /** True when the text from {@link #searchText} contains every word of the query. */
+    public static boolean matches(String searchText, String query) {
+        for (String word : query.toLowerCase(Locale.ROOT).trim().split("\\s+")) {
+            if (!searchText.contains(word)) return false;
+        }
+        return true;
     }
 
     /** Opens the place an item is stored in. */
