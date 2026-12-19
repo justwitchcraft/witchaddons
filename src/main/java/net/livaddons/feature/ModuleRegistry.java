@@ -49,7 +49,7 @@ public final class ModuleRegistry {
             new Module("Dungeons", "Lava to Water", "Renders lava as water so it is easier to see through (helpful in Floor 7 and Master Mode 7).",
                     FeatureSettings::lavaToWaterEnabled,
                     () -> FeatureSettings.setLavaToWaterEnabled(!FeatureSettings.lavaToWaterEnabled())),
-            new Module("Dungeons", "Diorite To Glass", "Renders diorite and polished diorite as gray glass so you can see through it (helpful in Floor 7 and Master Mode 7).",
+            new Module("Dungeons", "Diorite To Glass", "Renders diorite and polished diorite as gray glass in the Storm area of the Floor 7 and Master Mode 7 boss (37 169 32 to 112 200 75), so you can see through it.",
                     FeatureSettings::dioriteToGlassEnabled,
                     () -> FeatureSettings.setDioriteToGlassEnabled(!FeatureSettings.dioriteToGlassEnabled())),
             new Module("Dungeons", "Dungeon Finish Song", "Plays EZ4ENCE when your dungeon run is completed.",

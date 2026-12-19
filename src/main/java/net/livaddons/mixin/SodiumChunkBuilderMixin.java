@@ -1,23 +1,24 @@
 package net.livaddons.mixin;
 
-import net.livaddons.feature.FeatureSettings;
-import net.minecraft.world.level.block.Blocks;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.livaddons.feature.DioriteToGlass;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Coerce;
 
 /** Applies the diorite model replacement inside Sodium's chunk mesher. */
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.tasks.ChunkBuilderMeshingTask")
 public abstract class SodiumChunkBuilderMixin {
-    @ModifyVariable(method = "execute", at = @At(value = "STORE"), ordinal = 0, require = 0)
-    private BlockState livaddons$renderDioriteAsGlass(BlockState state) {
-        if (FeatureSettings.dioriteToGlassEnabled()
-                && (state.is(Blocks.DIORITE) || state.is(Blocks.POLISHED_DIORITE))) {
-            return Blocks.STAINED_GLASS.gray().defaultBlockState();
-        }
-        return state;
+    @WrapOperation(method = "execute(Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/ChunkBuildContext;Lnet/caffeinemc/mods/sodium/client/util/task/CancellationToken;)Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/ChunkBuildOutput;",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/caffeinemc/mods/sodium/client/world/LevelSlice;getBlockState(III)Lnet/minecraft/world/level/block/state/BlockState;"),
+            require = 0)
+    private BlockState livaddons$renderDioriteAsGlass(@Coerce Object slice, int x, int y, int z,
+                                                      Operation<BlockState> original) {
+        return DioriteToGlass.replace(original.call(slice, x, y, z), x, y, z);
     }
 }
