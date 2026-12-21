@@ -259,6 +259,8 @@ public final class FeatureSettings {
             DiscordRpc.load(o);
             net.livaddons.feature.device.Devices.load(o);
             BetterPartyFinder.load(o);
+            // Missing for new users, so cosmetics start switched on.
+            net.livaddons.data.PlayerDataManager.getInstance().setCosmeticsVisible(bool(o, "cosmeticsVisible", true));
             commandKeybindsEnabled = bool(o, "commandKeybindsEnabled", false);
             copyChat = bool(o, "copyChat", false);
             if (o.has("copyChatMode")) copyChatMode = Math.max(0, Math.min(2, o.get("copyChatMode").getAsInt()));
@@ -335,6 +337,7 @@ public final class FeatureSettings {
             DiscordRpc.save(o);
             net.livaddons.feature.device.Devices.save(o);
             BetterPartyFinder.save(o);
+            o.addProperty("cosmeticsVisible", net.livaddons.data.PlayerDataManager.getInstance().areCosmeticsVisible());
             o.addProperty("commandKeybindsEnabled", commandKeybindsEnabled);
             o.addProperty("copyChat", copyChat);
             o.addProperty("copyChatMode", copyChatMode);

@@ -175,8 +175,11 @@ public final class ModuleRegistry {
 
             new Module("Cosmetics", "Cosmetics", "Set a custom nickname with a color gradient, bold, italic and size. Other WitchAddons users see it above your head and in chat.",
                     () -> PlayerDataManager.getInstance().areCosmeticsVisible(),
-                    () -> PlayerDataManager.getInstance().setCosmeticsVisible(
-                            !PlayerDataManager.getInstance().areCosmeticsVisible()))
+                    () -> {
+                        PlayerDataManager.getInstance().setCosmeticsVisible(
+                                !PlayerDataManager.getInstance().areCosmeticsVisible());
+                        FeatureSettings.save();
+                    })
     );
 
     private ModuleRegistry() {}
