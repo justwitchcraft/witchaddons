@@ -85,6 +85,7 @@ public class LivAddonsScreen extends Screen {
                 Style.argb(0, 0, 0, 100), Style.argb(0, 0, 0, 150));
         drawSearchBar(g);
         drawHudButton(g, mx, my);
+        drawDiscordButton(g, mx, my);
 
         CategoryPanel draggingPanel = panels.stream().filter(panel -> panel.dragging).findFirst().orElse(null);
         for (CategoryPanel panel : panels) if (panel != draggingPanel) panel.render(g, mx, my);
@@ -170,6 +171,50 @@ public class LivAddonsScreen extends Screen {
         Draw.line(g, cx + 3f, cy + 2f, cx + 5f, cy, icon);
     }
 
+    private static final String DISCORD_URL = "https://discord.gg/WrXRUYzAEV";
+    private static final int DISCORD_COLOR = 0xFF5865F2;
+
+    private float discordButtonX() {
+        return search.x - 6f - SEARCH_BUTTON;
+    }
+
+    private boolean isOverDiscordButton(float mx, float my) {
+        return mx >= discordButtonX() && mx <= discordButtonX() + SEARCH_BUTTON
+                && my >= hudButtonY() && my <= hudButtonY() + SEARCH_BUTTON;
+    }
+
+    /** Button on the other side of the search bar that opens the WitchAddons Discord (a Discord controller face). */
+    private void drawDiscordButton(GuiGraphicsExtractor g, int mx, int my) {
+        float x = discordButtonX();
+        float y = hudButtonY();
+        boolean hovered = isOverDiscordButton(mx, my);
+        Draw.rect(g, x, y, SEARCH_BUTTON, SEARCH_BUTTON, Style.argb(15, 15, 15, 200));
+        Draw.rect(g, x, y + SEARCH_BUTTON - 2f, SEARCH_BUTTON, 2f,
+                hovered ? DISCORD_COLOR : Style.argb(255, 255, 255, 30));
+
+        int icon = hovered ? DISCORD_COLOR : Style.WHITE;
+        float cx = x + SEARCH_BUTTON / 2f;
+        float cy = y + SEARCH_BUTTON / 2f;
+        // Body: a wide rounded shape with two "ears" on top and a lower lip on each side.
+        Draw.rect(g, cx - 5f, cy - 3f, 10f, 6f, icon);
+        Draw.rect(g, cx - 6f, cy - 2f, 1f, 5f, icon);
+        Draw.rect(g, cx + 5f, cy - 2f, 1f, 5f, icon);
+        Draw.rect(g, cx - 4f, cy - 4f, 2f, 1f, icon);
+        Draw.rect(g, cx + 2f, cy - 4f, 2f, 1f, icon);
+        Draw.rect(g, cx - 5f, cy + 3f, 2f, 1f, icon);
+        Draw.rect(g, cx + 3f, cy + 3f, 2f, 1f, icon);
+        // Eyes.
+        int eye = Style.argb(15, 15, 15, 255);
+        Draw.rect(g, cx - 3f, cy - 1f, 2f, 2f, eye);
+        Draw.rect(g, cx + 1f, cy - 1f, 2f, 2f, eye);
+
+        if (hovered) Tooltip.hover("Join the WitchAddons Discord", mx, my);
+    }
+
+    private void openDiscord() {
+        net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, DISCORD_URL);
+    }
+
     // ---------------------------------------------------------------- input
 
     @Override
@@ -201,6 +246,10 @@ public class LivAddonsScreen extends Screen {
 
         if (isOverHudButton(mx, my)) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) openHudEditor();
+            return true;
+        }
+        if (isOverDiscordButton(mx, my)) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) openDiscord();
             return true;
         }
 
