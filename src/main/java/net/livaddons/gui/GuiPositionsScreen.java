@@ -34,9 +34,7 @@ public class GuiPositionsScreen extends Screen {
         if (draggedTimer != null) draggedTimer.moveTo(mouseX + offsetX, mouseY + offsetY);
         TerminalsHud.render(graphics, true);
         DungeonMapHud.render(graphics, true);
-        if (TickTimers.enabled) {
-            for (TickTimers.Hud hud : TickTimers.HUDS) if (hud.enabled) hud.render(graphics, true);
-        }
+        for (TickTimers.Hud hud : TickTimers.editableHuds()) hud.render(graphics, true);
         TickTimers.Hud hovered = draggedTimer != null ? draggedTimer : timerAt(mouseX, mouseY);
         if (hovered != null) {
             graphics.centeredText(font, Component.literal(hovered.name + " §7(scroll to resize)"),
@@ -49,9 +47,8 @@ public class GuiPositionsScreen extends Screen {
 
     /** The topmost visible timer under the mouse, or null. */
     private static TickTimers.Hud timerAt(double mouseX, double mouseY) {
-        if (!TickTimers.enabled) return null;
-        for (TickTimers.Hud hud : TickTimers.HUDS.reversed()) {
-            if (hud.enabled && hud.contains(mouseX, mouseY)) return hud;
+        for (TickTimers.Hud hud : TickTimers.editableHuds().reversed()) {
+            if (hud.contains(mouseX, mouseY)) return hud;
         }
         return null;
     }

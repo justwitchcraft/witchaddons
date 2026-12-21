@@ -41,6 +41,7 @@ public class LivAddonsClient implements ClientModInitializer {
         net.livaddons.feature.DoorHighlight.init();
         net.livaddons.feature.PartyTracker.init();
         net.livaddons.feature.TickTimers.init();
+        net.livaddons.feature.BloodCamp.init();
         net.livaddons.feature.storage.ChestStorage.init();
         net.livaddons.feature.AutoMeow.init();
         net.livaddons.feature.DiscordRpc.init();
@@ -76,6 +77,7 @@ public class LivAddonsClient implements ClientModInitializer {
             net.livaddons.feature.terminal.TerminalGui.tick(client);
             net.livaddons.feature.storage.StorageOverlay.tick(client);
             net.livaddons.feature.DoorHighlight.tick(client);
+            net.livaddons.feature.BloodCamp.tick(client);
             net.livaddons.feature.BetterPartyFinder.tick(client);
             net.livaddons.feature.AutoMeow.tick(client);
             net.livaddons.feature.DiscordRpc.tick(client);

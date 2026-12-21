@@ -253,6 +253,8 @@ public final class FeatureSettings {
             LeapAlert.load(o);
             AutoMeow.load(o);
             TickTimers.load(o);
+            MageBeam.load(o);
+            BloodCamp.load(o);
             HideLightnings.load(o);
             DiscordRpc.load(o);
             net.livaddons.feature.device.Devices.load(o);
@@ -327,6 +329,8 @@ public final class FeatureSettings {
             LeapAlert.save(o);
             AutoMeow.save(o);
             TickTimers.save(o);
+            MageBeam.save(o);
+            BloodCamp.save(o);
             HideLightnings.save(o);
             DiscordRpc.save(o);
             net.livaddons.feature.device.Devices.save(o);

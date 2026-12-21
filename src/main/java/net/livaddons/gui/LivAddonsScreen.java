@@ -6,6 +6,8 @@ import net.livaddons.feature.Animations;
 import net.livaddons.feature.FeatureSettings;
 import net.livaddons.feature.LeapMenu;
 import net.livaddons.feature.TickTimers;
+import net.livaddons.feature.MageBeam;
+import net.livaddons.feature.BloodCamp;
 import net.livaddons.feature.storage.StorageOverlay;
 import net.livaddons.feature.terminal.TerminalGui;
 import net.livaddons.feature.ModuleRegistry;
@@ -406,6 +408,8 @@ public class LivAddonsScreen extends Screen {
                         .describe("Highlights the targets that were already hit."));
             }
             case "Tick Timers" -> addTickTimerWidgets(list);
+            case "Mage Beam" -> addMageBeamWidgets(list);
+            case "Blood Camp" -> addBloodCampWidgets(list);
             case "Auto Meow" -> {
                 list.add(new Widgets.TextField("Trigger Words", () -> net.livaddons.feature.AutoMeow.triggers,
                         v -> { net.livaddons.feature.AutoMeow.triggers = v; save(); }, 200)
@@ -728,6 +732,57 @@ public class LivAddonsScreen extends Screen {
                 () -> TerminalGui.melodyTerm));
         list.add(showIf(argbPicker("Melody: Wrong", () -> TerminalGui.wrongColor, v -> TerminalGui.wrongColor = v),
                 () -> TerminalGui.melodyTerm));
+    }
+
+    private void addMageBeamWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Slider("Duration", () -> MageBeam.duration,
+                v -> { MageBeam.duration = v; save(); }, 1, 100, " ticks").describe("The duration of the beam in ticks."));
+        list.add(argbPicker("Color", () -> MageBeam.color, v -> MageBeam.color = v).describe("The color of the beam."));
+        list.add(new Widgets.Toggle("Depth Check", () -> MageBeam.depthCheck,
+                v -> { MageBeam.depthCheck = v; save(); }).describe("Hides the beam behind blocks. Turn off to see it through walls."));
+        list.add(new Widgets.Toggle("Hide Particles", () -> MageBeam.hideParticles,
+                v -> { MageBeam.hideParticles = v; save(); }).describe("Hides the firework particles the beam is made of."));
+        list.add(new Widgets.Slider("Min Points", () -> MageBeam.minPoints,
+                v -> { MageBeam.minPoints = v; save(); }, 2, 10, "").describe("Minimum number of particles needed to draw a beam."));
+    }
+
+    private void addBloodCampWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Move Alert", () -> BloodCamp.moveAlert,
+                v -> { BloodCamp.moveAlert = v; save(); }).describe("Sends a message and shows a title when the Watcher will move."));
+        list.add(new Widgets.Toggle("Move HUD", () -> BloodCamp.MOVE_HUD.enabled,
+                v -> { BloodCamp.MOVE_HUD.enabled = v; save(); }).describe("Displays the time until the Watcher moves. Move it with GUI Positions."));
+        list.add(new Widgets.Toggle("Watcher Bar", () -> BloodCamp.watcherBar,
+                v -> { BloodCamp.watcherBar = v; save(); }).describe("Shows how many mobs the Watcher has left on its boss bar."));
+
+        java.util.function.BooleanSupplier assist = () -> BloodCamp.bloodAssist;
+        list.add(new Widgets.Section("Blood Assist"));
+        list.add(new Widgets.Toggle("Blood Camp Assist", () -> BloodCamp.bloodAssist,
+                v -> { BloodCamp.bloodAssist = v; save(); }).describe("Draws boxes where the mobs spawning in the blood room will stop."));
+        list.add(showIf(argbPicker("Spawn Color", () -> BloodCamp.spawnColor, v -> BloodCamp.spawnColor = v)
+                .describe("Color of the box where the mob will spawn."), assist));
+        list.add(showIf(argbPicker("Final Color", () -> BloodCamp.finalColor, v -> BloodCamp.finalColor = v)
+                .describe("Color of the box once the mob and spawn boxes have merged."), assist));
+        list.add(showIf(argbPicker("Position Color", () -> BloodCamp.positionColor, v -> BloodCamp.positionColor = v)
+                .describe("Color of the box at the mob's current position."), assist));
+        list.add(showIf(new Widgets.DecimalSlider("Box Size", () -> BloodCamp.boxSize,
+                v -> { BloodCamp.boxSize = v; save(); }, 0.1, 1.0, 0.1)
+                .describe("The size of the boxes. Lower values may seem less accurate."), assist));
+        list.add(showIf(new Widgets.Toggle("Line", () -> BloodCamp.drawLine,
+                v -> { BloodCamp.drawLine = v; save(); }).describe("Draws a line from the mob to its spawn box."), assist));
+        list.add(showIf(new Widgets.Toggle("Time Left", () -> BloodCamp.drawTime,
+                v -> { BloodCamp.drawTime = v; save(); })
+                .describe("Time before the blood mob spawns. May be up to ~100ms off; adjust the offset if needed."), assist));
+
+        list.add(showIf(new Widgets.Section("Advanced"), assist));
+        list.add(showIf(new Widgets.Slider("Offset", () -> BloodCamp.offset,
+                v -> { BloodCamp.offset = v; save(); }, -100, 100, "ms").describe("Offset to adjust the timing."), assist));
+        list.add(showIf(new Widgets.Slider("Tick", () -> BloodCamp.tick,
+                v -> { BloodCamp.tick = v; save(); }, 35, 41, "").describe("Tick to assume the mob spawns on."), assist));
+        list.add(showIf(new Widgets.Toggle("Ping Offset", () -> BloodCamp.pingOffset,
+                v -> { BloodCamp.pingOffset = v; save(); }).describe("Moves the position box ahead by your ping."), assist));
+        list.add(showIf(new Widgets.Slider("Mob Box Offset", () -> BloodCamp.manualOffset,
+                v -> { BloodCamp.manualOffset = v; save(); }, 0, 300, "ms").describe("Moves the position box ahead by this many milliseconds."),
+                () -> BloodCamp.bloodAssist && !BloodCamp.pingOffset));
     }
 
     private void addTickTimerWidgets(List<Widgets.Widget> list) {

@@ -94,6 +94,18 @@ public final class ModuleRegistry {
                         HideLightnings.enabled = !HideLightnings.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Dungeons", "Mage Beam", "Draws the Mage beam ability as one solid line. You can change its color and length, and hide the firework particles it is made of.",
+                    () -> MageBeam.enabled,
+                    () -> {
+                        MageBeam.enabled = !MageBeam.enabled;
+                        FeatureSettings.save();
+                    }),
+            new Module("Dungeons", "Blood Camp", "Helps with blood camping: tells you when the Watcher will move, draws boxes where blood mobs will spawn with a countdown, and shows how many mobs the Watcher has left on its boss bar.",
+                    () -> BloodCamp.enabled,
+                    () -> {
+                        BloodCamp.enabled = !BloodCamp.enabled;
+                        FeatureSettings.save();
+                    }),
 
             new Module("Floor 7", "Terminal Waypoints", "Shows waypoints for the terminals in the Floor 7 boss. A waypoint disappears once its terminal is completed.",
                     FeatureSettings::terminalWaypointsEnabled,

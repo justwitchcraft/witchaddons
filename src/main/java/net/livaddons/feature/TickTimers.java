@@ -51,7 +51,7 @@ public final class TickTimers {
         private float relY;
         private float scale = 1f;
 
-        private Hud(String key, String name, String description, boolean enabled, float relY,
+        Hud(String key, String name, String description, boolean enabled, float relY,
                     Supplier<String> example, Supplier<String> line) {
             this.key = key;
             this.name = name;
@@ -97,6 +97,24 @@ public final class TickTimers {
 
         public boolean contains(double mouseX, double mouseY) {
             return mouseX >= x() && mouseX <= x() + width() && mouseY >= y() && mouseY <= y() + height();
+        }
+
+        void load(JsonObject o) {
+            if (!o.has(key) || !o.get(key).isJsonObject()) return;
+            JsonObject h = o.getAsJsonObject(key);
+            enabled = bool(h, "enabled", enabled);
+            if (h.has("relX")) relX = Math.clamp(h.get("relX").getAsFloat(), 0f, 1f);
+            if (h.has("relY")) relY = Math.clamp(h.get("relY").getAsFloat(), 0f, 1f);
+            if (h.has("scale")) scale = Math.clamp(h.get("scale").getAsFloat(), MIN_SCALE, MAX_SCALE);
+        }
+
+        void save(JsonObject o) {
+            JsonObject h = new JsonObject();
+            h.addProperty("enabled", enabled);
+            h.addProperty("relX", relX);
+            h.addProperty("relY", relY);
+            h.addProperty("scale", scale);
+            o.add(key, h);
         }
 
         public void render(GuiGraphicsExtractor graphics, boolean preview) {
@@ -166,6 +184,19 @@ public final class TickTimers {
             if (!enabled) return;
             for (Hud hud : HUDS) if (hud.enabled) hud.render(graphics, false);
         });
+    }
+
+    /** Server ticks counted since the game started. */
+    public static long serverTick() {
+        return serverTick;
+    }
+
+    /** Every HUD line that is switched on and can be moved in GUI Positions. */
+    public static List<Hud> editableHuds() {
+        List<Hud> huds = new java.util.ArrayList<>();
+        if (enabled) for (Hud hud : HUDS) if (hud.enabled) huds.add(hud);
+        if (BloodCamp.enabled && BloodCamp.MOVE_HUD.enabled) huds.add(BloodCamp.MOVE_HUD);
+        return huds;
     }
 
     /** Hypixel sends one ping packet per server tick. Called on the network thread. */
@@ -278,14 +309,7 @@ public final class TickTimers {
         symbolDisplay = bool(o, "symbolDisplay", symbolDisplay);
         showPrefix = bool(o, "showPrefix", showPrefix);
         startTimer = bool(o, "startTimer", startTimer);
-        for (Hud hud : HUDS) {
-            if (!o.has(hud.key) || !o.get(hud.key).isJsonObject()) continue;
-            JsonObject h = o.getAsJsonObject(hud.key);
-            hud.enabled = bool(h, "enabled", hud.enabled);
-            if (h.has("relX")) hud.relX = Math.clamp(h.get("relX").getAsFloat(), 0f, 1f);
-            if (h.has("relY")) hud.relY = Math.clamp(h.get("relY").getAsFloat(), 0f, 1f);
-            if (h.has("scale")) hud.scale = Math.clamp(h.get("scale").getAsFloat(), Hud.MIN_SCALE, Hud.MAX_SCALE);
-        }
+        for (Hud hud : HUDS) hud.load(o);
     }
 
     static void save(JsonObject root) {
@@ -295,14 +319,7 @@ public final class TickTimers {
         o.addProperty("symbolDisplay", symbolDisplay);
         o.addProperty("showPrefix", showPrefix);
         o.addProperty("startTimer", startTimer);
-        for (Hud hud : HUDS) {
-            JsonObject h = new JsonObject();
-            h.addProperty("enabled", hud.enabled);
-            h.addProperty("relX", hud.relX);
-            h.addProperty("relY", hud.relY);
-            h.addProperty("scale", hud.scale);
-            o.add(hud.key, h);
-        }
+        for (Hud hud : HUDS) hud.save(o);
         root.add("tickTimers", o);
     }
 

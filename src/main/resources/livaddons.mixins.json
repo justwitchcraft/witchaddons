@@ -31,7 +31,10 @@
     "ClientLevelParticlesMixin",
     "ClientLevelBlockUpdateMixin",
     "ConnectionServerTickMixin",
-    "ClientLevelLightningFlashMixin"
+    "ClientLevelLightningFlashMixin",
+    "ClientPacketListenerParticleMixin",
+    "EntityMoveMixin",
+    "BossHealthOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

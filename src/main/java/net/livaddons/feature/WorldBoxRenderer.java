@@ -44,6 +44,8 @@ public final class WorldBoxRenderer {
                     var properties = Gizmos.cuboid(box.box(), style);
                     if (box.throughWalls()) properties.setAlwaysOnTop();
                 }
+                MageBeam.render(client);
+                BloodCamp.render(client);
                 for (net.livaddons.feature.device.Devices.Text text : net.livaddons.feature.device.Devices.collectTexts()) {
                     Gizmos.billboardText(text.text(), text.position(), TextGizmo.Style.forColorAndCentered(text.color()));
                 }
