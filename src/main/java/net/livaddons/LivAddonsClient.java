@@ -43,6 +43,8 @@ public class LivAddonsClient implements ClientModInitializer {
         net.livaddons.feature.TickTimers.init();
         net.livaddons.feature.BloodCamp.init();
         net.livaddons.feature.InvincibilityTimer.init();
+        net.livaddons.feature.dungeon.DungeonScore.init();
+        net.livaddons.feature.MapInfo.init();
         net.livaddons.feature.storage.ChestStorage.init();
         net.livaddons.feature.AutoMeow.init();
         net.livaddons.feature.DiscordRpc.init();
@@ -80,6 +82,8 @@ public class LivAddonsClient implements ClientModInitializer {
             net.livaddons.feature.DoorHighlight.tick(client);
             net.livaddons.feature.BloodCamp.tick(client);
             net.livaddons.feature.InvincibilityTimer.tick(client);
+            net.livaddons.feature.dungeon.DungeonScore.tick(client);
+            net.livaddons.feature.MapInfo.tick(client);
             net.livaddons.feature.BetterPartyFinder.tick(client);
             net.livaddons.feature.AutoMeow.tick(client);
             net.livaddons.feature.DiscordRpc.tick(client);

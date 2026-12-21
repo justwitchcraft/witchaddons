@@ -231,6 +231,8 @@ public final class TickTimers {
         if (enabled) for (Hud hud : HUDS) if (hud.enabled) huds.add(hud);
         if (BloodCamp.enabled && BloodCamp.MOVE_HUD.enabled) huds.add(BloodCamp.MOVE_HUD);
         if (InvincibilityTimer.enabled && InvincibilityTimer.HUD.enabled) huds.add(InvincibilityTimer.HUD);
+        if (MapInfo.enabled && MapInfo.ROOM_SECRETS_HUD.enabled) huds.add(MapInfo.ROOM_SECRETS_HUD);
+        if (MapInfo.enabled && MapInfo.FULL_HUD.enabled) huds.add(MapInfo.FULL_HUD);
         return huds;
     }
 

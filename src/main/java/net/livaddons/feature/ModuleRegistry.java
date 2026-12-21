@@ -100,6 +100,12 @@ public final class ModuleRegistry {
                         MageBeam.enabled = !MageBeam.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Dungeons", "Map Info", "Shows dungeon stats: score, secrets found and needed, crypts, deaths and Mimic/Prince/Bat kills, plus the secrets in your current room. Alerts you at 300 score and highlights the blood room portal. Move the HUDs with GUI Positions.",
+                    () -> MapInfo.enabled,
+                    () -> {
+                        MapInfo.enabled = !MapInfo.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Dungeons", "Invincibility Timer", "Shows timers for Spirit Mask, Bonzo's Mask and Phoenix pet invincibility and their cooldowns, with an alert and a party message when one procs. Move the HUD with GUI Positions.",
                     () -> InvincibilityTimer.enabled,
                     () -> {

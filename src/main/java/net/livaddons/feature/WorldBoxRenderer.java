@@ -46,6 +46,7 @@ public final class WorldBoxRenderer {
                 }
                 MageBeam.render(client);
                 BloodCamp.render(client);
+                MapInfo.render();
                 for (net.livaddons.feature.device.Devices.Text text : net.livaddons.feature.device.Devices.collectTexts()) {
                     Gizmos.billboardText(text.text(), text.position(), TextGizmo.Style.forColorAndCentered(text.color()));
                 }

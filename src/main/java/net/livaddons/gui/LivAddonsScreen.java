@@ -9,6 +9,7 @@ import net.livaddons.feature.TickTimers;
 import net.livaddons.feature.MageBeam;
 import net.livaddons.feature.BloodCamp;
 import net.livaddons.feature.InvincibilityTimer;
+import net.livaddons.feature.MapInfo;
 import net.livaddons.feature.storage.StorageOverlay;
 import net.livaddons.feature.terminal.TerminalGui;
 import net.livaddons.feature.ModuleRegistry;
@@ -412,6 +413,7 @@ public class LivAddonsScreen extends Screen {
             case "Mage Beam" -> addMageBeamWidgets(list);
             case "Blood Camp" -> addBloodCampWidgets(list);
             case "Invincibility Timer" -> addInvincibilityWidgets(list);
+            case "Map Info" -> addMapInfoWidgets(list);
             case "Auto Meow" -> {
                 list.add(new Widgets.TextField("Trigger Words", () -> net.livaddons.feature.AutoMeow.triggers,
                         v -> { net.livaddons.feature.AutoMeow.triggers = v; save(); }, 200)
@@ -734,6 +736,51 @@ public class LivAddonsScreen extends Screen {
                 () -> TerminalGui.melodyTerm));
         list.add(showIf(argbPicker("Melody: Wrong", () -> TerminalGui.wrongColor, v -> TerminalGui.wrongColor = v),
                 () -> TerminalGui.melodyTerm));
+    }
+
+    private void addMapInfoWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("300 Score Alert", () -> MapInfo.scoreAlert,
+                v -> { MapInfo.scoreAlert = v; save(); }).describe("Sends elapsed time in chat when 300 score is reached and a title."));
+        list.add(new Widgets.Toggle("Highlight Portal", () -> MapInfo.highlightPortal,
+                v -> { MapInfo.highlightPortal = v; save(); }).describe("Highlights the blood room portal when 300 score is reached."));
+        list.add(new Widgets.Toggle("Disable in boss", () -> MapInfo.disableInBoss,
+                v -> { MapInfo.disableInBoss = v; save(); }).describe("Disables the information display when you're in boss."));
+
+        list.add(new Widgets.Section("Room Secrets"));
+        list.add(new Widgets.Toggle("Room Secrets", () -> MapInfo.ROOM_SECRETS_HUD.enabled,
+                v -> { MapInfo.ROOM_SECRETS_HUD.enabled = v; save(); }).describe("Displays the number of secrets in the current room."));
+
+        java.util.function.BooleanSupplier full = () -> MapInfo.FULL_HUD.enabled;
+        list.add(new Widgets.Section("Full Hud"));
+        list.add(new Widgets.Toggle("Full Hud", () -> MapInfo.FULL_HUD.enabled,
+                v -> { MapInfo.FULL_HUD.enabled = v; save(); }).describe("Displays a full hud with score, secrets, crypts, and mimic info."));
+        list.add(showIf(new Widgets.Toggle("Include Remaining", () -> MapInfo.includeRemaining,
+                v -> { MapInfo.includeRemaining = v; save(); }).describe("Adds remaining to the secrets display."), full));
+        list.add(showIf(new Widgets.Dropdown("Remaining Secrets", MapInfo.SECRET_COUNT, () -> MapInfo.remainingSecrets,
+                v -> { MapInfo.remainingSecrets = v; save(); }).describe("Display minimum secrets or secrets until s+."),
+                () -> MapInfo.FULL_HUD.enabled && !MapInfo.includeRemaining));
+        list.add(showIf(new Widgets.Slider("Width", () -> MapInfo.fullWidth,
+                v -> { MapInfo.fullWidth = v; save(); }, 140, 200, "").describe("The width of the hud."), full));
+        list.add(showIf(new Widgets.Dropdown("Deaths", MapInfo.DEATH_DISPLAY, () -> MapInfo.deathDisplay,
+                v -> { MapInfo.deathDisplay = v; save(); })
+                .describe("Display deaths or unfound secrets. (Unfound secrets are secrets the team has not found yet.)"), full));
+        list.add(showIf(new Widgets.Toggle("Background", () -> MapInfo.background,
+                v -> { MapInfo.background = v; save(); }).describe("Draws a background behind the hud."), full));
+        list.add(showIf(argbPicker("Background Color", () -> MapInfo.backgroundColor, v -> MapInfo.backgroundColor = v)
+                .describe("The color of the background."), () -> MapInfo.FULL_HUD.enabled && MapInfo.background));
+
+        list.add(new Widgets.Section("Mimic"));
+        list.add(new Widgets.Toggle("Send Mimic Message", () -> net.livaddons.feature.dungeon.DungeonScore.announceMimic,
+                v -> { net.livaddons.feature.dungeon.DungeonScore.announceMimic = v; save(); })
+                .describe("Says \"Mimic Killed!\" in party chat so everyone's score is right."));
+        list.add(new Widgets.Toggle("Send Prince Message", () -> net.livaddons.feature.dungeon.DungeonScore.announcePrince,
+                v -> { net.livaddons.feature.dungeon.DungeonScore.announcePrince = v; save(); })
+                .describe("Says \"Prince Killed!\" in party chat."));
+        list.add(new Widgets.Toggle("Send Bat Message", () -> net.livaddons.feature.dungeon.DungeonScore.announceBat,
+                v -> { net.livaddons.feature.dungeon.DungeonScore.announceBat = v; save(); })
+                .describe("Says \"Bat Killed!\" in party chat."));
+        list.add(new Widgets.Button("Open HUD Editor", this::openHudEditor)
+                .describe("Drag the HUDs to move them and scroll over them to resize."));
     }
 
     private void addInvincibilityWidgets(List<Widgets.Widget> list) {

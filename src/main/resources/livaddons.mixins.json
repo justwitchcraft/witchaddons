@@ -34,7 +34,8 @@
     "ClientLevelLightningFlashMixin",
     "ClientPacketListenerParticleMixin",
     "EntityMoveMixin",
-    "BossHealthOverlayMixin"
+    "BossHealthOverlayMixin",
+    "LivingEntityEventMixin"
   ],
   "injectors": {
     "defaultRequire": 1

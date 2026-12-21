@@ -255,6 +255,11 @@ public final class BloodCamp {
         return info == null ? 0 : info.getLatency();
     }
 
+    /** True for the Watcher's head. */
+    public static boolean isWatcher(ItemStack head) {
+        return WATCHER_SKULLS.contains(texture(head));
+    }
+
     private static String texture(ItemStack stack) {
         ResolvableProfile profile = stack.get(DataComponents.PROFILE);
         if (profile == null) return "";
