@@ -166,6 +166,12 @@ public final class ModuleRegistry {
                         Etherwarp.enabled = !Etherwarp.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Render", "Fullbright", "Makes everything fully lit, like Night Vision with maximum brightness, so dark caves and rooms are easy to see.",
+                    () -> Fullbright.enabled,
+                    () -> {
+                        Fullbright.enabled = !Fullbright.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Render", "Animations", "Changes how your held item looks: size, position, rotation and swing speed. You can also turn off the swing, equip and hand-sway animations.",
                     () -> Animations.enabled,
                     () -> Animations.setEnabled(!Animations.enabled)),

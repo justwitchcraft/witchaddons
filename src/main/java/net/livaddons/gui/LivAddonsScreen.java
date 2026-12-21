@@ -416,6 +416,9 @@ public class LivAddonsScreen extends Screen {
             case "Map Info" -> addMapInfoWidgets(list);
             case "Mimic" -> addMimicWidgets(list);
             case "Ragnarock" -> addRagnarockWidgets(list);
+            case "Fullbright" -> list.add(new Widgets.Toggle("Remove Darkness", () -> net.livaddons.feature.Fullbright.removeDarkness,
+                    v -> { net.livaddons.feature.Fullbright.removeDarkness = v; save(); })
+                    .describe("Also removes the Darkness effect and the darker sky during some boss fights."));
             case "Auto Meow" -> {
                 list.add(new Widgets.TextField("Trigger Words", () -> net.livaddons.feature.AutoMeow.triggers,
                         v -> { net.livaddons.feature.AutoMeow.triggers = v; save(); }, 200)

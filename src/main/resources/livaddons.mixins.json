@@ -37,7 +37,8 @@
     "BossHealthOverlayMixin",
     "LivingEntityEventMixin",
     "ChestRendererMixin",
-    "ClientPacketListenerSoundMixin"
+    "ClientPacketListenerSoundMixin",
+    "LightmapMixin"
   ],
   "injectors": {
     "defaultRequire": 1

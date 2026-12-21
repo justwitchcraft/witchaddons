@@ -259,6 +259,7 @@ public final class FeatureSettings {
             MapInfo.load(o);
             Mimic.load(o);
             Ragnarock.load(o);
+            Fullbright.load(o);
             HideLightnings.load(o);
             DiscordRpc.load(o);
             net.livaddons.feature.device.Devices.load(o);
@@ -341,6 +342,7 @@ public final class FeatureSettings {
             MapInfo.save(o);
             Mimic.save(o);
             Ragnarock.save(o);
+            Fullbright.save(o);
             HideLightnings.save(o);
             DiscordRpc.save(o);
             net.livaddons.feature.device.Devices.save(o);
