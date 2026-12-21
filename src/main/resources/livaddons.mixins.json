@@ -35,7 +35,9 @@
     "ClientPacketListenerParticleMixin",
     "EntityMoveMixin",
     "BossHealthOverlayMixin",
-    "LivingEntityEventMixin"
+    "LivingEntityEventMixin",
+    "ChestRendererMixin",
+    "ClientPacketListenerSoundMixin"
   ],
   "injectors": {
     "defaultRequire": 1

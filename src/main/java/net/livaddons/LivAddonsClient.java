@@ -45,6 +45,7 @@ public class LivAddonsClient implements ClientModInitializer {
         net.livaddons.feature.InvincibilityTimer.init();
         net.livaddons.feature.dungeon.DungeonScore.init();
         net.livaddons.feature.MapInfo.init();
+        net.livaddons.feature.Ragnarock.init();
         net.livaddons.feature.storage.ChestStorage.init();
         net.livaddons.feature.AutoMeow.init();
         net.livaddons.feature.DiscordRpc.init();

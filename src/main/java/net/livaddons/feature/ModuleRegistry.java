@@ -42,6 +42,12 @@ public final class ModuleRegistry {
                         net.livaddons.feature.storage.StorageOverlay.enabled = !net.livaddons.feature.storage.StorageOverlay.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("General", "Ragnarock", "Alerts you when you cast the Ragnarock or it gets cancelled, and tells you how much strength you gained.",
+                    () -> Ragnarock.enabled,
+                    () -> {
+                        Ragnarock.enabled = !Ragnarock.enabled;
+                        FeatureSettings.save();
+                    }),
 
             new Module("Dungeons", "Mob Highlights", "Draws a box around starred mobs in dungeons so they are easy to spot. Color and box style can be changed.",
                     FeatureSettings::highlightsEnabled,
@@ -104,6 +110,12 @@ public final class ModuleRegistry {
                     () -> MapInfo.enabled,
                     () -> {
                         MapInfo.enabled = !MapInfo.enabled;
+                        FeatureSettings.save();
+                    }),
+            new Module("Dungeons", "Mimic", "Says in party chat when you kill the Mimic, a Prince or a Bat, so your team's score stays right, and tints trapped chests red on Floor 6 and 7 until the Mimic is dead.",
+                    () -> Mimic.enabled,
+                    () -> {
+                        Mimic.enabled = !Mimic.enabled;
                         FeatureSettings.save();
                     }),
             new Module("Dungeons", "Invincibility Timer", "Shows timers for Spirit Mask, Bonzo's Mask and Phoenix pet invincibility and their cooldowns, with an alert and a party message when one procs. Move the HUD with GUI Positions.",

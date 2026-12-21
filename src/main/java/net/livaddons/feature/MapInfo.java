@@ -255,9 +255,6 @@ public final class MapInfo {
         deathDisplay = Math.clamp(integer(o, "deathDisplay", deathDisplay), 0, 1);
         background = bool(o, "background", background);
         backgroundColor = integer(o, "backgroundColor", backgroundColor);
-        DungeonScore.announceMimic = bool(o, "announceMimic", DungeonScore.announceMimic);
-        DungeonScore.announcePrince = bool(o, "announcePrince", DungeonScore.announcePrince);
-        DungeonScore.announceBat = bool(o, "announceBat", DungeonScore.announceBat);
         ROOM_SECRETS_HUD.load(o);
         FULL_HUD.load(o);
     }
@@ -274,9 +271,6 @@ public final class MapInfo {
         o.addProperty("deathDisplay", deathDisplay);
         o.addProperty("background", background);
         o.addProperty("backgroundColor", backgroundColor);
-        o.addProperty("announceMimic", DungeonScore.announceMimic);
-        o.addProperty("announcePrince", DungeonScore.announcePrince);
-        o.addProperty("announceBat", DungeonScore.announceBat);
         ROOM_SECRETS_HUD.save(o);
         FULL_HUD.save(o);
         root.add("mapInfo", o);

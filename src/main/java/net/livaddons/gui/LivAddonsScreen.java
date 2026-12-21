@@ -414,6 +414,8 @@ public class LivAddonsScreen extends Screen {
             case "Blood Camp" -> addBloodCampWidgets(list);
             case "Invincibility Timer" -> addInvincibilityWidgets(list);
             case "Map Info" -> addMapInfoWidgets(list);
+            case "Mimic" -> addMimicWidgets(list);
+            case "Ragnarock" -> addRagnarockWidgets(list);
             case "Auto Meow" -> {
                 list.add(new Widgets.TextField("Trigger Words", () -> net.livaddons.feature.AutoMeow.triggers,
                         v -> { net.livaddons.feature.AutoMeow.triggers = v; save(); }, 200)
@@ -738,6 +740,33 @@ public class LivAddonsScreen extends Screen {
                 () -> TerminalGui.melodyTerm));
     }
 
+    private void addMimicWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Send Mimic Message", () -> net.livaddons.feature.dungeon.DungeonScore.announceMimic,
+                v -> { net.livaddons.feature.dungeon.DungeonScore.announceMimic = v; save(); })
+                .describe("Toggles the mimic killed message."));
+        list.add(new Widgets.Toggle("Send Prince Message", () -> net.livaddons.feature.dungeon.DungeonScore.announcePrince,
+                v -> { net.livaddons.feature.dungeon.DungeonScore.announcePrince = v; save(); })
+                .describe("Toggles the prince killed message."));
+        list.add(new Widgets.Toggle("Send Bat Message", () -> net.livaddons.feature.dungeon.DungeonScore.announceBat,
+                v -> { net.livaddons.feature.dungeon.DungeonScore.announceBat = v; save(); })
+                .describe("Toggles the bat killed message."));
+        list.add(new Widgets.Toggle("Mark Trapped Chests", () -> net.livaddons.feature.Mimic.markTrappedChests,
+                v -> { net.livaddons.feature.Mimic.markTrappedChests = v; save(); })
+                .describe("Tints trapped chests red on floors 6 and 7 until the mimic is killed."));
+    }
+
+    private void addRagnarockWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Cast alert", () -> net.livaddons.feature.Ragnarock.castAlert,
+                v -> { net.livaddons.feature.Ragnarock.castAlert = v; save(); }).describe("Alerts when you cast Ragnarock."));
+        list.add(new Widgets.Toggle("Cancel alert", () -> net.livaddons.feature.Ragnarock.cancelAlert,
+                v -> { net.livaddons.feature.Ragnarock.cancelAlert = v; save(); }).describe("Alerts when Ragnarock is cancelled."));
+        list.add(new Widgets.Toggle("Strength gained", () -> net.livaddons.feature.Ragnarock.strengthGained,
+                v -> { net.livaddons.feature.Ragnarock.strengthGained = v; save(); }).describe("Shows Ragnarock strength gained."));
+        list.add(showIf(new Widgets.Toggle("Announce strength", () -> net.livaddons.feature.Ragnarock.announceStrength,
+                v -> { net.livaddons.feature.Ragnarock.announceStrength = v; save(); })
+                .describe("Announce gained strength in party chat"), () -> net.livaddons.feature.Ragnarock.strengthGained));
+    }
+
     private void addMapInfoWidgets(List<Widgets.Widget> list) {
         list.add(new Widgets.Toggle("300 Score Alert", () -> MapInfo.scoreAlert,
                 v -> { MapInfo.scoreAlert = v; save(); }).describe("Sends elapsed time in chat when 300 score is reached and a title."));
@@ -769,16 +798,6 @@ public class LivAddonsScreen extends Screen {
         list.add(showIf(argbPicker("Background Color", () -> MapInfo.backgroundColor, v -> MapInfo.backgroundColor = v)
                 .describe("The color of the background."), () -> MapInfo.FULL_HUD.enabled && MapInfo.background));
 
-        list.add(new Widgets.Section("Mimic"));
-        list.add(new Widgets.Toggle("Send Mimic Message", () -> net.livaddons.feature.dungeon.DungeonScore.announceMimic,
-                v -> { net.livaddons.feature.dungeon.DungeonScore.announceMimic = v; save(); })
-                .describe("Says \"Mimic Killed!\" in party chat so everyone's score is right."));
-        list.add(new Widgets.Toggle("Send Prince Message", () -> net.livaddons.feature.dungeon.DungeonScore.announcePrince,
-                v -> { net.livaddons.feature.dungeon.DungeonScore.announcePrince = v; save(); })
-                .describe("Says \"Prince Killed!\" in party chat."));
-        list.add(new Widgets.Toggle("Send Bat Message", () -> net.livaddons.feature.dungeon.DungeonScore.announceBat,
-                v -> { net.livaddons.feature.dungeon.DungeonScore.announceBat = v; save(); })
-                .describe("Says \"Bat Killed!\" in party chat."));
         list.add(new Widgets.Button("Open HUD Editor", this::openHudEditor)
                 .describe("Drag the HUDs to move them and scroll over them to resize."));
     }

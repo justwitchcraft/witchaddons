@@ -64,7 +64,7 @@ public final class DungeonScore {
     private static final String PRINCE = "A Prince falls. +1 Bonus Score";
     private static final String BAT = "A Bat has been slain. +1 Bonus Score";
 
-    // Announcing Mimic, Prince and Bat kills, as Odin's Mimic module does, keeps everyone's score right.
+    // Party announcements of Mimic, Prince and Bat kills, sent while the Mimic module is on.
     public static boolean announceMimic = true;
     public static boolean announcePrince = true;
     public static boolean announceBat = true;
@@ -350,7 +350,7 @@ public final class DungeonScore {
     }
 
     private static void partyChat(String message) {
-        if (!net.livaddons.feature.MapInfo.enabled) return;
+        if (!net.livaddons.feature.Mimic.enabled) return;
         var player = Minecraft.getInstance().player;
         if (player != null) player.connection.sendCommand("pc " + message);
     }
