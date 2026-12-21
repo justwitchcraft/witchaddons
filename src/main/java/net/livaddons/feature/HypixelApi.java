@@ -123,7 +123,17 @@ public final class HypixelApi {
             } catch (Exception e) {
                 throw new IllegalStateException(e.getMessage(), e);
             }
-            return JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8));
+            String body = new String(bytes, StandardCharsets.UTF_8).trim();
+            // Servers answer errors (e.g. "Hypixel error: rate limited") as plain text or HTML, not JSON.
+            boolean looksLikeJson = body.startsWith("{") || body.startsWith("[") || body.matches("-?\\d+(\\.\\d+)?");
+            if (response.statusCode() / 100 != 2 || !looksLikeJson) {
+                String detail = body.isEmpty() || body.startsWith("<") ? "HTTP " + response.statusCode()
+                        : body.length() > 120 ? body.substring(0, 120) + "..." : body;
+                if (response.statusCode() == 429 && !body.toLowerCase(Locale.ROOT).contains("rate limit"))
+                    detail = "Rate limited, try again in a moment";
+                throw new IllegalStateException(detail);
+            }
+            return JsonParser.parseString(body);
         });
     }
 
