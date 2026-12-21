@@ -23,6 +23,8 @@ public final class MageBeam {
     public static boolean depthCheck = true;
     public static boolean hideParticles = true;
     public static int minPoints = 3;
+    /** 0 = invisible, 100 = solid. */
+    public static int opacity = 100;
 
     private static final class Beam {
         final List<Vec3> points = new ArrayList<>();
@@ -91,8 +93,9 @@ public final class MageBeam {
                     furthest = point;
                 }
             }
-            if (closest.equals(furthest)) continue;
-            var line = Gizmos.line(closest, furthest, color, 8f);
+            if (closest.equals(furthest) || opacity <= 0) continue;
+            int alpha = Math.round(Math.clamp(opacity, 0, 100) * 2.55f);
+            var line = Gizmos.line(closest, furthest, (alpha << 24) | (color & 0xFFFFFF), 8f);
             if (!depthCheck) line.setAlwaysOnTop();
         }
     }
@@ -106,6 +109,7 @@ public final class MageBeam {
         depthCheck = bool(o, "depthCheck", depthCheck);
         hideParticles = bool(o, "hideParticles", hideParticles);
         minPoints = integer(o, "minPoints", minPoints);
+        opacity = Math.clamp(integer(o, "opacity", opacity), 0, 100);
     }
 
     static void save(JsonObject root) {
@@ -116,6 +120,7 @@ public final class MageBeam {
         o.addProperty("depthCheck", depthCheck);
         o.addProperty("hideParticles", hideParticles);
         o.addProperty("minPoints", minPoints);
+        o.addProperty("opacity", opacity);
         root.add("mageBeam", o);
     }
 

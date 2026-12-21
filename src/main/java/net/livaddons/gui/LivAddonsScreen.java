@@ -892,6 +892,8 @@ public class LivAddonsScreen extends Screen {
         list.add(new Widgets.Slider("Duration", () -> MageBeam.duration,
                 v -> { MageBeam.duration = v; save(); }, 1, 100, " ticks").describe("The duration of the beam in ticks."));
         list.add(argbPicker("Color", () -> MageBeam.color, v -> MageBeam.color = v).describe("The color of the beam."));
+        list.add(new Widgets.Slider("Opacity", () -> MageBeam.opacity,
+                v -> { MageBeam.opacity = v; save(); }, 0, 100, "%").describe("How see-through the beam is. 100% is solid."));
         list.add(new Widgets.Toggle("Depth Check", () -> MageBeam.depthCheck,
                 v -> { MageBeam.depthCheck = v; save(); }).describe("Hides the beam behind blocks. Turn off to see it through walls."));
         list.add(new Widgets.Toggle("Hide Particles", () -> MageBeam.hideParticles,
