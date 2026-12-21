@@ -51,8 +51,29 @@ public final class TickTimers {
         private float relY;
         private float scale = 1f;
 
+        /** Draws a HUD that is more than one line of text, at (0, 0) and unscaled. */
+        public interface Painter {
+            void paint(GuiGraphicsExtractor graphics, boolean preview);
+        }
+
+        private final Painter painter;
+        private final java.util.function.IntSupplier baseWidth;
+        private final java.util.function.IntSupplier baseHeight;
+
         Hud(String key, String name, String description, boolean enabled, float relY,
                     Supplier<String> example, Supplier<String> line) {
+            this(key, name, description, enabled, relY, example, line, null, null, null);
+        }
+
+        /** A HUD drawn by a painter, whose unscaled size is baseWidth x baseHeight. */
+        Hud(String key, String name, String description, boolean enabled, float relY, Painter painter,
+            java.util.function.IntSupplier baseWidth, java.util.function.IntSupplier baseHeight) {
+            this(key, name, description, enabled, relY, null, null, painter, baseWidth, baseHeight);
+        }
+
+        private Hud(String key, String name, String description, boolean enabled, float relY,
+                    Supplier<String> example, Supplier<String> line, Painter painter,
+                    java.util.function.IntSupplier baseWidth, java.util.function.IntSupplier baseHeight) {
             this.key = key;
             this.name = name;
             this.description = description;
@@ -60,13 +81,18 @@ public final class TickTimers {
             this.relY = relY;
             this.example = example;
             this.line = line;
+            this.painter = painter;
+            this.baseWidth = baseWidth;
+            this.baseHeight = baseHeight;
         }
 
         public int width() {
+            if (painter != null) return Math.round(baseWidth.getAsInt() * scale);
             return Math.round(Minecraft.getInstance().font.width(example.get()) * scale);
         }
 
         public int height() {
+            if (painter != null) return Math.round(baseHeight.getAsInt() * scale);
             return Math.round(Minecraft.getInstance().font.lineHeight * scale);
         }
 
@@ -118,6 +144,14 @@ public final class TickTimers {
         }
 
         public void render(GuiGraphicsExtractor graphics, boolean preview) {
+            if (painter != null) {
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(x(), y());
+                graphics.pose().scale(scale);
+                painter.paint(graphics, preview);
+                graphics.pose().popMatrix();
+                return;
+            }
             String text = preview ? example.get() : line.get();
             if (text == null) return;
             graphics.pose().pushMatrix();
@@ -196,6 +230,7 @@ public final class TickTimers {
         List<Hud> huds = new java.util.ArrayList<>();
         if (enabled) for (Hud hud : HUDS) if (hud.enabled) huds.add(hud);
         if (BloodCamp.enabled && BloodCamp.MOVE_HUD.enabled) huds.add(BloodCamp.MOVE_HUD);
+        if (InvincibilityTimer.enabled && InvincibilityTimer.HUD.enabled) huds.add(InvincibilityTimer.HUD);
         return huds;
     }
 

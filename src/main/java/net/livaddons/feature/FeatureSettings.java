@@ -255,6 +255,7 @@ public final class FeatureSettings {
             TickTimers.load(o);
             MageBeam.load(o);
             BloodCamp.load(o);
+            InvincibilityTimer.load(o);
             HideLightnings.load(o);
             DiscordRpc.load(o);
             net.livaddons.feature.device.Devices.load(o);
@@ -333,6 +334,7 @@ public final class FeatureSettings {
             TickTimers.save(o);
             MageBeam.save(o);
             BloodCamp.save(o);
+            InvincibilityTimer.save(o);
             HideLightnings.save(o);
             DiscordRpc.save(o);
             net.livaddons.feature.device.Devices.save(o);

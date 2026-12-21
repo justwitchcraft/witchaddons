@@ -100,6 +100,12 @@ public final class ModuleRegistry {
                         MageBeam.enabled = !MageBeam.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Dungeons", "Invincibility Timer", "Shows timers for Spirit Mask, Bonzo's Mask and Phoenix pet invincibility and their cooldowns, with an alert and a party message when one procs. Move the HUD with GUI Positions.",
+                    () -> InvincibilityTimer.enabled,
+                    () -> {
+                        InvincibilityTimer.enabled = !InvincibilityTimer.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Dungeons", "Blood Camp", "Helps with blood camping: tells you when the Watcher will move, draws boxes where blood mobs will spawn with a countdown, and shows how many mobs the Watcher has left on its boss bar.",
                     () -> BloodCamp.enabled,
                     () -> {

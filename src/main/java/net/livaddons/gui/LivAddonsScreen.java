@@ -8,6 +8,7 @@ import net.livaddons.feature.LeapMenu;
 import net.livaddons.feature.TickTimers;
 import net.livaddons.feature.MageBeam;
 import net.livaddons.feature.BloodCamp;
+import net.livaddons.feature.InvincibilityTimer;
 import net.livaddons.feature.storage.StorageOverlay;
 import net.livaddons.feature.terminal.TerminalGui;
 import net.livaddons.feature.ModuleRegistry;
@@ -410,6 +411,7 @@ public class LivAddonsScreen extends Screen {
             case "Tick Timers" -> addTickTimerWidgets(list);
             case "Mage Beam" -> addMageBeamWidgets(list);
             case "Blood Camp" -> addBloodCampWidgets(list);
+            case "Invincibility Timer" -> addInvincibilityWidgets(list);
             case "Auto Meow" -> {
                 list.add(new Widgets.TextField("Trigger Words", () -> net.livaddons.feature.AutoMeow.triggers,
                         v -> { net.livaddons.feature.AutoMeow.triggers = v; save(); }, 200)
@@ -732,6 +734,40 @@ public class LivAddonsScreen extends Screen {
                 () -> TerminalGui.melodyTerm));
         list.add(showIf(argbPicker("Melody: Wrong", () -> TerminalGui.wrongColor, v -> TerminalGui.wrongColor = v),
                 () -> TerminalGui.melodyTerm));
+    }
+
+    private void addInvincibilityWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Invincibility Alert", () -> InvincibilityTimer.alert,
+                v -> { InvincibilityTimer.alert = v; save(); }).describe("Plays a sound and shows a title when you get invincibility."));
+        list.add(new Widgets.Toggle("Announce Invincibility", () -> InvincibilityTimer.announce,
+                v -> { InvincibilityTimer.announce = v; save(); }).describe("Says in party chat when you get invincibility."));
+        list.add(new Widgets.Toggle("Only In Dungeons", () -> InvincibilityTimer.onlyInDungeons,
+                v -> { InvincibilityTimer.onlyInDungeons = v; save(); }).describe("Only tracks invincibility while you are in a dungeon."));
+
+        list.add(new Widgets.Section("HUD"));
+        list.add(new Widgets.Toggle("Show HUD", () -> InvincibilityTimer.HUD.enabled,
+                v -> { InvincibilityTimer.HUD.enabled = v; save(); }).describe("Shows the timers on screen. Move it with GUI Positions."));
+        list.add(new Widgets.Toggle("Show Spirit Mask", () -> InvincibilityTimer.showSpirit,
+                v -> { InvincibilityTimer.showSpirit = v; save(); }).describe("Shows the Spirit Mask in the HUD."));
+        list.add(new Widgets.Toggle("Show Bonzo Mask", () -> InvincibilityTimer.showBonzo,
+                v -> { InvincibilityTimer.showBonzo = v; save(); }).describe("Shows the Bonzo Mask in the HUD."));
+        list.add(new Widgets.Toggle("Show Phoenix Pet", () -> InvincibilityTimer.showPhoenix,
+                v -> { InvincibilityTimer.showPhoenix = v; save(); }).describe("Shows the Phoenix Pet in the HUD."));
+        list.add(new Widgets.Toggle("Show In Boss", () -> InvincibilityTimer.onlyInBoss,
+                v -> { InvincibilityTimer.onlyInBoss = v; save(); }).describe("Only shows the timers during dungeon boss fights."));
+        list.add(new Widgets.Dropdown("Show", InvincibilityTimer.SHOW_WHEN, () -> InvincibilityTimer.showWhen,
+                v -> { InvincibilityTimer.showWhen = v; save(); }).describe("Controls when each item is shown."));
+        list.add(argbPicker("Equipped Mask", () -> InvincibilityTimer.equippedMaskColor,
+                v -> InvincibilityTimer.equippedMaskColor = v).describe("Color of the mark next to the mask you are wearing."));
+
+        list.add(new Widgets.Section("Cooldown On Item"));
+        list.add(new Widgets.Toggle("Show on Item", () -> InvincibilityTimer.showOnItem,
+                v -> { InvincibilityTimer.showOnItem = v; save(); }).describe("Shows the cooldown on Spirit and Bonzo masks in your inventory."));
+        list.add(showIf(new Widgets.Toggle("Display As Durability", () -> InvincibilityTimer.durability,
+                v -> { InvincibilityTimer.durability = v; save(); }).describe("On: a durability bar. Off: a colored overlay that shrinks."),
+                () -> InvincibilityTimer.showOnItem));
+        list.add(showIf(argbPicker("Cooldown Color", () -> InvincibilityTimer.cooldownColor,
+                v -> InvincibilityTimer.cooldownColor = v).describe("Color of the cooldown."), () -> InvincibilityTimer.showOnItem));
     }
 
     private void addMageBeamWidgets(List<Widgets.Widget> list) {

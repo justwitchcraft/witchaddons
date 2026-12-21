@@ -25,4 +25,10 @@ public abstract class ContainerScreenRenderMixin {
                                             CallbackInfo ci) {
         SalvageOverlay.renderSlot(graphics, slot);
     }
+
+    @Inject(method = "extractSlot", at = @At("TAIL"))
+    private void witchaddons$slotOverlay(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY,
+                                         CallbackInfo ci) {
+        net.livaddons.feature.InvincibilityTimer.renderSlot(graphics, slot);
+    }
 }
