@@ -103,7 +103,7 @@ public final class DiscordRpc {
             if (held.isEmpty()) {
                 state = "Holding nothing";
             } else {
-                String name = clean(held.getHoverName().getString());
+                String name = clean(OldMasterstars.originalName(held).getString());
                 state = name.isEmpty() ? null : "Holding " + name;
             }
         }

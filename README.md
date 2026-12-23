@@ -10,7 +10,7 @@ Open the menu with `/witchaddons` or `/wa`. Left click a module to toggle it, ri
 - **Dungeons:** Mob Highlights, Lava to Water, Diorite to Glass, Dungeon Finish Song, Leap Alert, Leap Menu, Dungeon Map, Better Party Finder, Door Highlight, Salvage Overlay, Room Clear, Hide Lightnings, Mage Beam, Blood Camp, Invincibility Timer, Map Info, Mimic
 - **Floor 7:** Terminal Waypoints, Terminal Solver, Device Solver, Melody Alert, Terminals GUI, Tick Timers, 3x3 Highlights
 - **Render:** Disable Fire, Etherwarp, Animations, Fullbright
-- **Misc:** Click GUI, GUI Positions, Time Changer, Auto Meow, Particles, Tweaks
+- **Misc:** Click GUI, GUI Positions, Time Changer, Auto Meow, Particles, Tweaks, Old Masterstars
 - **Cosmetics:** custom nickname with color gradient, bold, italic and size
 
 ## Installation

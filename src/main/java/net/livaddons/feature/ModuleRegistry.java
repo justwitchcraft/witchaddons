@@ -202,6 +202,12 @@ public final class ModuleRegistry {
                         Tweaks.enabled = !Tweaks.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Misc", "Old Masterstars", "Shows master stars the old way: hides the red number after an item's stars and colors that many stars red instead, starting from the left.",
+                    () -> OldMasterstars.enabled,
+                    () -> {
+                        OldMasterstars.enabled = !OldMasterstars.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Misc", "Particles", "Lists every particle in the game so you can turn off the ones you do not want, or hide all particles at once.",
                     () -> Particles.enabled,
                     () -> {

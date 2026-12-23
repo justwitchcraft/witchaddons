@@ -246,6 +246,7 @@ public final class FeatureSettings {
             SalvageOverlay.load(o);
             ItemQuality.load(o);
             Tweaks.load(o);
+            OldMasterstars.load(o);
             AutoSprint.load(o);
             Etherwarp.load(o);
             DoorHighlight.load(o);
@@ -331,6 +332,7 @@ public final class FeatureSettings {
             SalvageOverlay.save(o);
             ItemQuality.save(o);
             Tweaks.save(o);
+            OldMasterstars.save(o);
             AutoSprint.save(o);
             Etherwarp.save(o);
             DoorHighlight.save(o);

@@ -2,6 +2,7 @@ package net.livaddons.util;
 
 import net.livaddons.data.PlayerCosmeticData;
 import net.livaddons.data.PlayerDataManager;
+import net.livaddons.feature.OldMasterstars;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -16,6 +17,8 @@ public class ComponentReplacer {
     public static Component replaceInComponent(Component original) {
         if (original == null) return null;
         if (!HypixelUtil.isOnHypixel()) return original;
+
+        if (OldMasterstars.enabled) original = OldMasterstars.apply(original);
 
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return original;

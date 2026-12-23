@@ -88,7 +88,7 @@ public final class PartyCommands {
             case "time" -> party(client, "Current Time: " + ZonedDateTime.now().format(
                     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z")));
             case "holding" -> party(client, "Holding: " + (client.player.getMainHandItem().isEmpty()
-                    ? "Nothing" : client.player.getMainHandItem().getHoverName().getString()));
+                    ? "Nothing" : OldMasterstars.originalName(client.player.getMainHandItem()).getString()));
             case "warp", "w" -> send(client, "party warp");
             case "allinvite", "allinv" -> send(client, "party settings allinvite");
             case "pt", "ptme", "transfer" -> send(client, "p transfer " + (argument != null ? argument : sender));
