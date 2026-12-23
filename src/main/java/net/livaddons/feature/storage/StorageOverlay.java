@@ -241,10 +241,19 @@ public final class StorageOverlay implements ContainerOverlays.Overlay {
      */
     public static void track(AbstractContainerScreen<?> screen) {
         Integer page = storagePage(screen);
-        if (page == null || screen.getMenu().getStateId() == 0) return;
+        if (page == null || !contentsArrived(screen.getMenu())) return;
         loadData();
         if (!loaded) return;
         saveContent((ChestMenu) screen.getMenu(), page);
+    }
+
+    /** Hypixel can send contents with state id 0, so any item in the container also counts as arrived. */
+    static boolean contentsArrived(AbstractContainerMenu menu) {
+        if (menu.getStateId() != 0) return true;
+        for (Slot slot : menu.slots) {
+            if (!(slot.container instanceof Inventory) && slot.hasItem()) return true;
+        }
+        return false;
     }
 
     /** Saved storage pages: index (0-8 ender chest, 9+ backpacks) to items, null when never opened. */

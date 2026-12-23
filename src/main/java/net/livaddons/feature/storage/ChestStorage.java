@@ -56,6 +56,8 @@ public final class ChestStorage {
     private static final int CLICK_TIMEOUT_TICKS = 40;
     /** Time for a new world and its scoreboard to load before missing chests are forgotten. */
     private static final int WORLD_SETTLE_TICKS = 200;
+    /** A chest still without contents after this long is really empty. */
+    private static final int EMPTY_AFTER_TICKS = 20;
     private static final long HIGHLIGHT_MS = 60_000;
 
     /** Keeps the encoded items next to the stacks, because stacks can only be encoded on the server they came from. */
@@ -80,6 +82,9 @@ public final class ChestStorage {
     private static int clickAge;
     private static Object lastScreen;
     private static BlockPos openPos;
+    private static int openTicks;
+    /** Why the open chest has not been saved, or null when it has. */
+    private static String skipReason;
     private static Object lastLevel;
     private static int levelTicks;
 
@@ -164,32 +169,55 @@ public final class ChestStorage {
 
         if (client.gui.screen() instanceof AbstractContainerScreen<?> screen) {
             if (screen != lastScreen) {
+                logSkipped();
                 lastScreen = screen;
                 openPos = clickedPos;
+                openTicks = 0;
                 clickedPos = null;
             }
-            if (openPos != null) record(client, screen);
+            if (openPos != null) {
+                openTicks++;
+                skipReason = record(client, screen);
+            }
         } else {
+            logSkipped();
             lastScreen = null;
             openPos = null;
         }
         if (levelTicks > WORLD_SETTLE_TICKS && levelTicks % 40 == 0) forgetMissing(client);
     }
 
-    private static void record(Minecraft client, AbstractContainerScreen<?> screen) {
+    private static void logSkipped() {
+        if (skipReason != null && openPos != null) {
+            System.out.println("[WitchAddons] Item Finder did not save the chest at " + openPos.toShortString()
+                    + ": " + skipReason);
+        }
+        skipReason = null;
+    }
+
+    /** Saves the open chest. Returns why it could not be saved, or null when it was. */
+    private static String record(Minecraft client, AbstractContainerScreen<?> screen) {
         AbstractContainerMenu menu = screen.getMenu();
-        if (menu.getStateId() == 0) return; // contents have not arrived yet
+        if (!StorageOverlay.contentsArrived(menu) && openTicks < EMPTY_AFTER_TICKS) return "contents have not arrived";
         BlockState state = client.level.getBlockState(openPos);
         BlockPos other = otherHalf(openPos, state);
         int size = menu.slots.size() - 36;
-        if (!(menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu) || size != (other == null ? 27 : 54)
-                || screen.getTitle().getString().equals("SkyBlock Menu") || StorageOverlay.isStorage(screen)
-                || !isContainer(state) || !inOwnWorld(client)) {
-            return;
+        String title = screen.getTitle().getString();
+        if (!(menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu) || title.equals("SkyBlock Menu")
+                || StorageOverlay.isStorage(screen) || !isContainer(state)) {
+            return "\"" + title + "\" is not a chest";
         }
+        // The server can disagree with the client about which chests are joined; then trust the menu it opened.
+        boolean chestTitle = title.equals("Chest") || title.equals("Large Chest");
+        if (size != (other == null ? 27 : 54) && !(chestTitle && (size == 27 || size == 54))) {
+            return "\"" + title + "\" has an unexpected size of " + size;
+        }
+        if (size == 27) other = null;
+        if (!inOwnWorld(client)) return "not on your island, location is " + DiscordRpc.sidebarLocation(client);
         String world = worldKey(client);
         loadData();
-        if (world == null || !loaded) return;
+        if (world == null) return "SkyBlock profile is not known yet";
+        if (!loaded) return "saved chests are not loaded";
 
         // Both halves of a double chest share one entry.
         BlockPos pos = other != null && other.compareTo(openPos) < 0 ? other : openPos;
@@ -209,18 +237,19 @@ public final class ChestStorage {
         String key = keyOf(dimension, pos);
         if (empty) {
             if (chests.remove(key) != null) dirty = true;
-            return;
+            return null;
         }
         Chest previous = chests.get(key);
-        if (previous != null && StorageOverlay.sameItems(previous.items(), items)) return;
+        if (previous != null && StorageOverlay.sameItems(previous.items(), items)) return null;
         RegistryOps<Tag> ops = StorageOverlay.ops();
-        if (ops == null) return;
+        if (ops == null) return "item registry is not available";
         ListTag encoded = new ListTag();
         for (ItemStack stack : items) {
             encoded.add(ItemStack.OPTIONAL_CODEC.encodeStart(ops, stack).result().orElse(new CompoundTag()));
         }
         chests.put(key, new Chest(pos, dimension, items, encoded));
         dirty = true;
+        return null;
     }
 
     /** Drops chests that were broken or moved, checking only chunks that are loaded. */
