@@ -38,7 +38,14 @@
     "LivingEntityEventMixin",
     "ChestRendererMixin",
     "ClientPacketListenerSoundMixin",
-    "LightmapMixin"
+    "LightmapMixin",
+    "RecipeBookScreenMixin",
+    "RecipeBookComponentMixin",
+    "ItemCooldownOverlayMixin",
+    "HudItemNameMixin",
+    "ShovelItemMixin",
+    "ItemLayerRenderStateAccessor",
+    "ItemStackRenderStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

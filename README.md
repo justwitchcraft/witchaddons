@@ -10,7 +10,7 @@ Open the menu with `/witchaddons` or `/wa`. Left click a module to toggle it, ri
 - **Dungeons:** Mob Highlights, Lava to Water, Diorite to Glass, Dungeon Finish Song, Leap Alert, Leap Menu, Dungeon Map, Better Party Finder, Door Highlight, Salvage Overlay, Room Clear, Hide Lightnings, Mage Beam, Blood Camp, Invincibility Timer, Map Info, Mimic
 - **Floor 7:** Terminal Waypoints, Terminal Solver, Device Solver, Melody Alert, Terminals GUI, Tick Timers, 3x3 Highlights
 - **Render:** Disable Fire, Etherwarp, Animations, Fullbright
-- **Misc:** Click GUI, GUI Positions, Time Changer, Auto Meow, Particles
+- **Misc:** Click GUI, GUI Positions, Time Changer, Auto Meow, Particles, Tweaks
 - **Cosmetics:** custom nickname with color gradient, bold, italic and size
 
 ## Installation
@@ -29,4 +29,4 @@ Requires JDK 25. The jar is written to `build/libs/`. The cosmetics server is in
 
 ## License
 
-MIT. Some features are ported from [Odin](https://github.com/odtheking/Odin) (BSD 3-Clause) and [Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0); those files keep their original licenses.
+MIT. Some features are ported from [Odin](https://github.com/odtheking/Odin) (BSD 3-Clause), [Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0) and [NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0); those files keep their original licenses.

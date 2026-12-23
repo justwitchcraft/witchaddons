@@ -196,6 +196,12 @@ public final class ModuleRegistry {
                         AutoMeow.enabled = !AutoMeow.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Misc", "Tweaks", "Small quality of life tweaks.",
+                    () -> Tweaks.enabled,
+                    () -> {
+                        Tweaks.enabled = !Tweaks.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Misc", "Particles", "Lists every particle in the game so you can turn off the ones you do not want, or hide all particles at once.",
                     () -> Particles.enabled,
                     () -> {

@@ -3,6 +3,7 @@ package net.livaddons.gui;
 import net.livaddons.data.PlayerCosmeticData;
 import net.livaddons.data.PlayerDataManager;
 import net.livaddons.feature.Animations;
+import net.livaddons.feature.Tweaks;
 import net.livaddons.feature.FeatureSettings;
 import net.livaddons.feature.LeapMenu;
 import net.livaddons.feature.TickTimers;
@@ -429,6 +430,7 @@ public class LivAddonsScreen extends Screen {
             case "Melody Alert" -> list.add(new Widgets.TextField("Message", FeatureSettings::melodyAlertMessage,
                     FeatureSettings::setMelodyAlertMessage, 100).describe("Sent to party chat when you get melody."));
             case "Animations" -> addAnimationWidgets(list);
+            case "Tweaks" -> addTweaksWidgets(list);
             case "Leap Menu" -> addLeapMenuWidgets(list);
             case "Auto Sprint" -> list.add(new Widgets.Toggle("Disable In Water",
                     () -> net.livaddons.feature.AutoSprint.disableInWater,
@@ -972,6 +974,29 @@ public class LivAddonsScreen extends Screen {
                 v -> { StorageOverlay.scrollSpeed = v; save(); }, 1, 50, "").describe("How fast you scroll"));
         list.add(new Widgets.Toggle("Retain Scroll", () -> StorageOverlay.retainScroll,
                 v -> { StorageOverlay.retainScroll = v; save(); }).describe("Keeps the scroll offset after closing the menu"));
+    }
+
+    private void addTweaksWidgets(List<Widgets.Widget> list) {
+        list.add(new Widgets.Toggle("Hide Recipe Book", () -> Tweaks.hideRecipeBook,
+                v -> { Tweaks.hideRecipeBook = v; save(); })
+                .describe("Hides the recipe book button in inventory GUIs."));
+        Widgets.Widget closeRecipeBook = new Widgets.Toggle("Close Recipe Book", () -> Tweaks.closeRecipeBook,
+                v -> { Tweaks.closeRecipeBook = v; save(); })
+                .describe("Also closes the recipe book screen.");
+        closeRecipeBook.visible = () -> Tweaks.hideRecipeBook;
+        list.add(closeRecipeBook);
+        list.add(new Widgets.Toggle("Hide Item Cooldowns", () -> Tweaks.hideItemCooldowns,
+                v -> { Tweaks.hideItemCooldowns = v; save(); })
+                .describe("Hides the hotbar cooldown overlay for items."));
+        list.add(new Widgets.Toggle("Hide Hotbar Tooltips", () -> Tweaks.hideHotbarTooltips,
+                v -> { Tweaks.hideHotbarTooltips = v; save(); })
+                .describe("Hides the item tooltip when switching items in hotbar."));
+        list.add(new Widgets.Toggle("1.8 Held Skull", () -> Tweaks.legacyHeldSkull,
+                v -> { Tweaks.legacyHeldSkull = v; save(); })
+                .describe("Renders player heads held in first person with their 1.8 size, position and rotation."));
+        list.add(new Widgets.Toggle("No AOTV Paths", () -> Tweaks.noAotvPaths,
+                v -> { Tweaks.noAotvPaths = v; save(); })
+                .describe("Prevents the Aspect of the Void from creating ghost paths and playing shovel sounds."));
     }
 
     private void addAnimationWidgets(List<Widgets.Widget> list) {
