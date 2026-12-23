@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.livaddons.feature.DiscordRpc;
 import net.livaddons.feature.ItemFinder;
 import net.livaddons.feature.RenderBox;
+import net.livaddons.feature.ScoreboardUtils;
 import net.livaddons.gui.clickgui.Style;
 import net.livaddons.util.HypixelUtil;
 import net.minecraft.ChatFormatting;
@@ -126,7 +127,9 @@ public final class ChestStorage {
 
     /** True when chests in the current world stay where they are: any world except Hypixel lobbies and public islands. */
     private static boolean inOwnWorld(Minecraft client) {
-        return !HypixelUtil.isOnHypixel() || "Your Island".equals(DiscordRpc.sidebarLocation(client));
+        if (!HypixelUtil.isOnHypixel()) return true;
+        String location = DiscordRpc.sidebarLocation(client);
+        return location == null ? ScoreboardUtils.sidebarContains(client, "your island") : location.equals("Your Island");
     }
 
     private static String dimension(ClientLevel level) {

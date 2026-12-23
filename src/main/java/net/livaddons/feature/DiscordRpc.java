@@ -149,12 +149,15 @@ public final class DiscordRpc {
 
     /** The "⏣ Village" line from the scoreboard (ф in the Rift). */
     public static String sidebarLocation(Minecraft client) {
-        Scoreboard scoreboard = client.level.getScoreboard();
+        return sidebarLocation(client.level.getScoreboard());
+    }
+
+    static String sidebarLocation(Scoreboard scoreboard) {
         Objective sidebar = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
         if (sidebar == null) return null;
         for (PlayerScoreEntry entry : scoreboard.listPlayerScores(sidebar)) {
-            String line = entry.display() != null ? entry.display().getString()
-                    : PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()).getString();
+            // Same text the game draws: the team prefix and suffix apply even when the entry has its own display name.
+            String line = PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()).getString();
             line = ChatFormatting.stripFormatting(line);
             if (line == null) continue;
             int at = Math.max(line.indexOf('⏣'), line.indexOf('ф'));
