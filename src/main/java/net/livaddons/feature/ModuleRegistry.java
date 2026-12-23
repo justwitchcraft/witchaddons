@@ -91,6 +91,12 @@ public final class ModuleRegistry {
                         SalvageOverlay.enabled = !SalvageOverlay.enabled;
                         FeatureSettings.save();
                     }),
+            new Module("Dungeons", "Item Quality", "Adds a Quality Bonus line to dungeon item tooltips showing the item's base stat boost percentage and the floor it dropped from.",
+                    () -> ItemQuality.enabled,
+                    () -> {
+                        ItemQuality.enabled = !ItemQuality.enabled;
+                        FeatureSettings.save();
+                    }),
             new Module("Dungeons", "Room Clear", "Notifies you when a dungeon room is cleared or completed.",
                     FeatureSettings::roomClearEnabled,
                     () -> FeatureSettings.setRoomClearEnabled(!FeatureSettings.roomClearEnabled())),

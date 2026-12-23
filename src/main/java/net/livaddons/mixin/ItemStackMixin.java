@@ -32,6 +32,11 @@ public abstract class ItemStackMixin {
     private void onGetTooltipLines(Item.TooltipContext context, Player player, TooltipFlag tooltipFlag, CallbackInfoReturnable<List<Component>> cir) {
         List<Component> originalLines = cir.getReturnValue();
         if (originalLines != null && !originalLines.isEmpty()) {
+            if (net.livaddons.feature.ItemQuality.enabled) {
+                originalLines = new ArrayList<>(originalLines);
+                net.livaddons.feature.ItemQuality.addTooltip((ItemStack) (Object) this, originalLines);
+                cir.setReturnValue(originalLines);
+            }
             List<Component> newLines = new ArrayList<>(originalLines.size());
             boolean modified = false;
             for (Component line : originalLines) {

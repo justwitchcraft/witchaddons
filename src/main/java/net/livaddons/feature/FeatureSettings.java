@@ -244,6 +244,7 @@ public final class FeatureSettings {
             net.livaddons.feature.terminal.TerminalGui.load(o);
             net.livaddons.feature.storage.StorageOverlay.load(o);
             SalvageOverlay.load(o);
+            ItemQuality.load(o);
             AutoSprint.load(o);
             Etherwarp.load(o);
             DoorHighlight.load(o);
@@ -327,6 +328,7 @@ public final class FeatureSettings {
             net.livaddons.feature.terminal.TerminalGui.save(o);
             net.livaddons.feature.storage.StorageOverlay.save(o);
             SalvageOverlay.save(o);
+            ItemQuality.save(o);
             AutoSprint.save(o);
             Etherwarp.save(o);
             DoorHighlight.save(o);
